@@ -36,6 +36,18 @@
   let selectedTierId = null;
   let countdownTimer = null;
 
+  const tickerStatus = document.getElementById('auctionTickerStatus');
+  const countdownLabel = document.getElementById('countdownLabel');
+  const bidderCount = (tier) => Array.isArray(tier.bidders) ? tier.bidders.length : 0;
+  const capacity = (tier) => Math.max(1, Number(tier.slotCapacity) || 1);
+  function isWindowClosed(config) {
+    const deadline = Date.parse(config.closingIso);
+    return Boolean(config.biddingClosed || config.directBuyoutSold || !Number.isFinite(deadline) || Date.now() >= deadline);
+  }
+  function isTierOpen(config, tier) {
+    return !isWindowClosed(config) && tier.acceptingBids === true && bidderCount(tier) < capacity(tier);
+  }
+
   const esc = (str) =>
     String(str || '')
       .replace(/&/g, '&amp;')
@@ -44,11 +56,13 @@
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
 
-  function startCountdown(isoString) {
+  function startCountdown(config) {
     if (countdownTimer) clearInterval(countdownTimer);
-    const targetMs = Date.parse(isoString || '2026-12-31T23:59:59+05:30');
+    countdownTimer = null;
+    const targetMs = Date.parse(config.closingIso);
+    const wasClosed = isWindowClosed(config);
     const tick = () => {
-      const diff = Math.max(0, targetMs - Date.now());
+      const diff = wasClosed ? 0 : Math.max(0, targetMs - Date.now());
       const d = Math.floor(diff / 86400000);
       const h = Math.floor((diff % 86400000) / 3600000);
       const m = Math.floor((diff % 3600000) / 60000);
@@ -57,16 +71,16 @@
       if (cdHours) cdHours.textContent = String(h).padStart(2, '0');
       if (cdMins) cdMins.textContent = String(m).padStart(2, '0');
       if (cdSecs) cdSecs.textContent = String(s).padStart(2, '0');
+      if (!wasClosed && isWindowClosed(config)) renderPollBoard(config);
     };
+    if (!wasClosed) countdownTimer = setInterval(tick, 1000);
     tick();
-    countdownTimer = setInterval(tick, 1000);
   }
 
   function selectSlot(tierId, focusForm = false) {
     if (!ledgerConfig) return;
-    const globalClosed = Boolean(ledgerConfig.biddingClosed || ledgerConfig.directBuyoutSold);
     const tier = (ledgerConfig.tiers || []).find((t) => t.id === tierId);
-    if (!tier || !tier.acceptingBids || globalClosed) return;
+    if (!tier || !isTierOpen(ledgerConfig, tier)) return;
 
     selectedTierId = tier.id;
     if (bidTierInput) bidTierInput.value = tier.id;
@@ -87,23 +101,23 @@
 
     if (tier.isDirectBuyout) {
       if (ticketKicker) ticketKicker.textContent = '★ DIRECT BUYOUT · ZERO BIDDING';
-      if (ticketTitle) ticketTitle.textContent = `Claim ${tier.amount} Direct Buyout`;
+      if (ticketTitle) ticketTitle.textContent = `Request ${tier.amount} Direct Buyout`;
       if (ticketSub) {
         ticketSub.textContent =
-          'Skips the bidding queue — sends an instant private alert to the founders to verify and close the full acquisition immediately.';
+          'Acquire the entire company without entering the bidding queue. Your request is sent privately for verification, due diligence and closing documentation.';
       }
       if (bidSubmitBtn) {
-        bidSubmitBtn.textContent = `Claim Direct ${tier.amount} Buyout ↗`;
+        bidSubmitBtn.textContent = `Request ${tier.shortAmount} Buyout ↗`;
         bidSubmitBtn.classList.add('poll-cta-btn--direct');
       }
     } else {
-      if (ticketKicker) ticketKicker.textContent = `LIVE BID SLOT · ${tier.badge || 'OPEN'}`;
-      if (ticketTitle) ticketTitle.textContent = `Place ${tier.amount} Bid`;
+      if (ticketKicker) ticketKicker.textContent = `COMPLETE COMPANY ACQUISITION · ${tier.badge || 'OPEN'}`;
+      if (ticketTitle) ticketTitle.textContent = `Offer ${tier.amount} for the Company`;
       if (ticketSub) {
-        ticketSub.textContent = `Your offer is emailed privately to the founders right away. Highest verified bid wins on or before ${ledgerConfig.closingDate}.`;
+        ticketSub.textContent = `Offer to acquire 100% of the company, not an investment. The highest verified offer is selected on or before ${ledgerConfig.closingDate}.`;
       }
       if (bidSubmitBtn) {
-        bidSubmitBtn.textContent = `Submit ${tier.amount} Bid ↗`;
+        bidSubmitBtn.textContent = `Submit ${tier.shortAmount} Offer ↗`;
         bidSubmitBtn.classList.remove('poll-cta-btn--direct');
       }
     }
@@ -121,9 +135,11 @@
   function renderPollBoard(config) {
     ledgerConfig = config;
     const tiers = Array.isArray(config.tiers) ? config.tiers : [];
-    const globalClosed = Boolean(config.biddingClosed || config.directBuyoutSold);
+    const globalClosed = isWindowClosed(config);
 
-    startCountdown(config.closingIso);
+    if (tickerStatus) tickerStatus.textContent = config.directBuyoutSold ? 'ACQUIRED' : globalClosed ? 'ACQUISITION CLOSED' : 'ACQUISITION OPEN';
+    if (countdownLabel) countdownLabel.textContent = globalClosed ? 'Window closed' : 'Closes 31 Dec · IST';
+    startCountdown(config);
     if (statDeadline) statDeadline.textContent = config.closingDate || '31 December 2026';
 
     const totalListed = tiers.reduce((sum, t) => sum + (Array.isArray(t.bidders) ? t.bidders.length : 0), 0);
@@ -133,14 +149,14 @@
       .filter((t) => Array.isArray(t.bidders) && t.bidders.length > 0)
       .sort((a, b) => (b.amountNumeric || 0) - (a.amountNumeric || 0))[0];
     if (statHighestActive) {
-      statHighestActive.textContent = highestWithBids ? highestWithBids.amount : 'Open at ₹90 Lakh';
+      statHighestActive.textContent = highestWithBids ? highestWithBids.amount : 'No listed offers';
     }
 
     if (statusBanner) {
       if (config.directBuyoutSold) {
         statusBanner.hidden = false;
         statusBanner.innerHTML = '<strong>Directly Sold (₹1 Crore Buyout):</strong> Full acquisition closed. All bidding slots are now locked.';
-      } else if (config.biddingClosed) {
+      } else if (globalClosed) {
         statusBanner.hidden = false;
         statusBanner.innerHTML = '<strong>Bidding Closed:</strong> The acquisition window is closed and no longer accepting new bids.';
       } else {
@@ -148,7 +164,7 @@
       }
     }
 
-    const openTiers = tiers.filter((t) => t.acceptingBids && !globalClosed);
+    const openTiers = tiers.filter((t) => isTierOpen(config, t));
     if (!openTiers.some((t) => t.id === selectedTierId)) {
       selectedTierId = openTiers[0]?.id || null;
     }
@@ -157,14 +173,15 @@
       ladderEl.innerHTML = tiers
         .map((tier) => {
           const isDirect = Boolean(tier.isDirectBuyout);
-          const isOpen = !globalClosed && Boolean(tier.acceptingBids);
+          const isOpen = isTierOpen(config, tier);
           const bidders = Array.isArray(tier.bidders) ? tier.bidders : [];
-          const cap = Math.max(1, Number(tier.slotCapacity) || 1);
-          const pct = !isOpen && bidders.length === 0 ? 100 : Math.min(100, Math.round((bidders.length / cap) * 100));
+          const cap = capacity(tier);
+          const pct = Math.min(100, Math.round((bidders.length / cap) * 100));
 
           const rowCls = [
             'poll-row',
             isDirect ? 'poll-row--direct' : isOpen ? 'poll-row--open' : 'poll-row--closed',
+            !isOpen ? 'poll-row--unavailable' : '',
             selectedTierId === tier.id ? 'poll-row--selected' : '',
           ]
             .filter(Boolean)
@@ -183,20 +200,19 @@
               ? 'DIRECT · NO BIDDING'
               : 'CLOSED'
             : isOpen
-            ? 'OPEN FOR BIDS'
-            : 'FILLED · LOCKED';
+            ? 'OPEN FOR OFFERS'
+            : 'CLOSED · LOCKED';
 
           const meterLeft = isDirect
-            ? 'Instant Full Acquisition · Bypasses Bidding'
+            ? 'Full Company Buyout · No Bidding'
             : isOpen
-            ? `${bidders.length} verified in slot · Accepting bids`
-            : bidders.length
-            ? `${bidders.length} verified · Slot filled & locked`
-            : 'Slot closed by founder · Not accepting requests';
+            ? `${bidders.length} listed · Accepting offers`
+            : `${bidders.length} listed ${bidders.length === 1 ? 'buyer' : 'buyers'}`;
 
+          const available = Math.max(0, cap - bidders.length);
           const meterRight = isDirect
-            ? 'Direct Close'
-            : `${bidders.length} / ${cap} ${cap === 1 ? 'slot' : 'slots'}`;
+            ? (config.directBuyoutSold ? 'Sold' : isOpen ? 'Direct route' : 'Closed')
+            : isOpen ? `${available} ${available === 1 ? 'slot' : 'slots'} available` : 'No new offers';
 
           const bidderChips = bidders.length
             ? bidders
@@ -210,14 +226,14 @@
             : `<span class="poll-empty-label">${
                 isOpen
                   ? isDirect
-                    ? 'Available for immediate ₹1 Crore direct acquisition.'
-                    : 'Open reserve slot — click to register your offer.'
-                  : 'Closed by founder.'
+                    ? 'Available for a direct ₹1 Crore full company acquisition, subject to verification.'
+                    : 'No buyers listed yet. Register an acquisition offer.'
+                  : 'Not accepting new offers.'
               }</span>`;
 
           const actionBtn = isOpen
             ? `<button type="button" class="poll-cta-btn ${isDirect ? 'poll-cta-btn--direct' : ''}" data-pick-slot="${esc(tier.id)}">${
-                isDirect ? 'Buy Direct · ₹1 Cr ↗' : `Bid ${esc(tier.shortAmount || tier.amount)} ↗`
+                isDirect ? 'Direct Buyout ↗' : `Offer ${esc(tier.shortAmount || tier.amount)} ↗`
               }</button>`
             : `<button type="button" class="poll-cta-btn poll-cta-btn--locked" disabled>Closed / Locked</button>`;
 
@@ -232,9 +248,7 @@
                   <span>${meterLeft}</span>
                   <span>${meterRight}</span>
                 </div>
-                <div class="poll-bar-track" aria-hidden="true">
-                  <div class="poll-bar-fill" style="width:${pct}%"></div>
-                </div>
+                ${isOpen && !isDirect ? `<div class="poll-bar-track" aria-hidden="true"><div class="poll-bar-fill" style="width:${pct}%"></div></div>` : ''}
                 <div class="poll-bidders-wrap">${bidderChips}</div>
               </div>
               <div class="poll-action-col">${actionBtn}</div>
@@ -254,9 +268,10 @@
     if (ticketPills) {
       if (!openTiers.length) {
         ticketPills.innerHTML = '';
+        if (bidTierInput) bidTierInput.value = '';
         if (ticketKicker) ticketKicker.textContent = 'WINDOW CLOSED';
         if (ticketTitle) ticketTitle.textContent = config.directBuyoutSold ? 'Acquired (Direct ₹1 Cr)' : 'All Slots Closed';
-        if (ticketSub) ticketSub.textContent = 'No bidding slots are currently accepting requests.';
+        if (ticketSub) ticketSub.textContent = 'No acquisition tiers are currently accepting offers.';
         if (bidSubmitBtn) {
           bidSubmitBtn.disabled = true;
           bidSubmitBtn.textContent = 'Bidding Closed';
@@ -283,7 +298,12 @@
     let sending = false;
     bidForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (sending || !selectedTierId) return;
+      if (sending || !selectedTierId || !ledgerConfig) return;
+      const tier = ledgerConfig.tiers.find((item) => item.id === selectedTierId);
+      if (!tier || !isTierOpen(ledgerConfig, tier)) {
+        renderPollBoard(ledgerConfig);
+        return;
+      }
 
       const name = (document.getElementById('bidName')?.value || '').trim();
       const designation = (document.getElementById('bidDesignation')?.value || '').trim();
@@ -292,7 +312,7 @@
       const notes = (document.getElementById('bidNotes')?.value || '').trim();
       const website = (document.getElementById('bidWebsite')?.value || '').trim();
 
-      if (!name || !email) {
+      if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
         bidFormStatus.hidden = false;
         bidFormStatus.textContent = 'Please enter your full name and valid email address.';
         return;

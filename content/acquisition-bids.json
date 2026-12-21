@@ -16,7 +16,25 @@
       "status": "filled",
       "acceptingBids": false,
       "summary": "Entry acquisition reserve band.",
-      "bidders": []
+      "bidders": [
+        {
+          "name": "Vivek Joshi",
+          "designation": "COO"
+        },
+        {
+          "name": "Ayush Verma",
+          "designation": "CTO"
+        },
+        {
+          "name": "Gurujeet",
+          "designation": "CEO"
+        },
+        {
+          "name": "Dibakar Roy",
+          "designation": "CEO"
+        }
+      ],
+      "isDirectBuyout": false
     },
     {
       "id": "tier-75l",
@@ -28,7 +46,17 @@
       "status": "filled",
       "acceptingBids": false,
       "summary": "Mid-tier acquisition reserve band.",
-      "bidders": []
+      "bidders": [
+        {
+          "name": "Karthik  Nagarnjan",
+          "designation": "CEO"
+        },
+        {
+          "name": "Venkatesh",
+          "designation": "CEO"
+        }
+      ],
+      "isDirectBuyout": false
     },
     {
       "id": "tier-80l",
@@ -40,7 +68,17 @@
       "status": "filled",
       "acceptingBids": false,
       "summary": "Growth valuation reserve band.",
-      "bidders": []
+      "bidders": [
+        {
+          "name": "Prakhar Gupta",
+          "designation": "CEO"
+        },
+        {
+          "name": "Dendlish",
+          "designation": "CIO"
+        }
+      ],
+      "isDirectBuyout": false
     },
     {
       "id": "tier-90l",
@@ -52,7 +90,8 @@
       "status": "open",
       "acceptingBids": true,
       "summary": "Open competitive reserve — highest verified bid wins by 31st December.",
-      "bidders": []
+      "bidders": [],
+      "isDirectBuyout": false
     },
     {
       "id": "tier-95l",
@@ -64,7 +103,8 @@
       "status": "open",
       "acceptingBids": true,
       "summary": "Priority reserve tier — top contention ahead of 31st December close.",
-      "bidders": []
+      "bidders": [],
+      "isDirectBuyout": false
     },
     {
       "id": "tier-1cr",

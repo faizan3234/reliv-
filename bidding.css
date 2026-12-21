@@ -962,3 +962,10 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Closed rows are not selectable; acquisition copy must wrap on narrow screens. */
+.poll-row--unavailable { cursor: default; }
+.poll-meter-meta { flex-wrap: wrap; }
+.poll-bidder-tag { max-width: 100%; flex-wrap: wrap; overflow-wrap: anywhere; }
+.poll-cta-btn { white-space: normal; text-align: center; }
+.poll-cta-btn:disabled { cursor: not-allowed; opacity: .72; transform: none; box-shadow: none; }

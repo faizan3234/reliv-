@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#cf420a">
   <meta name="robots" content="noindex, nofollow">
-  <title>Live Acquisition Bidding &amp; Direct ₹1 Cr Buyout | Reliv Medicare</title>
-  <meta name="description" content="Private live acquisition bidding ladder (₹60L to ₹95L) and Direct ₹1 Crore Buyout desk for Reliv Medicare Private Limited. Closing 31 December.">
+  <title>Full Company Acquisition &amp; Direct ₹1 Cr Buyout | Reliv Medicare</title>
+  <meta name="description" content="Complete company buyout of Reliv Medicare Private Limited, through acquisition offers of ₹60L–₹95L or a direct ₹1 Crore buyout. Not an investment round. Closing 31 December 2026.">
 
   <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="editorial.css">
   <link rel="stylesheet" href="reliv-refinement.css">
   <link rel="stylesheet" href="seo-content.css">
-  <link rel="stylesheet" href="bidding.css">
+  <link rel="stylesheet" href="bidding.css?v=20261221">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -52,7 +52,7 @@
       <a href="about.html">About</a>
     </nav>
     <div class="nav-actions">
-      <a href="#bidTicket" class="btn btn-primary" style="min-height:40px; padding:0 18px; font-size:14px;">Place Bid</a>
+      <a href="#bidTicket" class="btn btn-primary" style="min-height:40px; padding:0 18px; font-size:14px;">Acquisition Offer</a>
     </div>
   </header>
 
@@ -60,11 +60,11 @@
     <!-- Live Auction Telemetry & Countdown Bar -->
     <div class="auction-ticker-bar" aria-label="Live bidding status and closing countdown">
       <div class="ticker-live-group">
-        <span class="ticker-live-badge"><span class="ticker-live-dot" aria-hidden="true"></span> LIVE BIDDING ROOM</span>
-        <span class="ticker-headline">Reliv Medicare Private Limited (DPIIT DIPP287544) · Full Acquisition &amp; Kiosk IP</span>
+        <span class="ticker-live-badge"><span class="ticker-live-dot" aria-hidden="true"></span> <span id="auctionTickerStatus">ACQUISITION ROOM</span></span>
+        <span class="ticker-headline">Reliv Medicare Private Limited (DPIIT DIPP287544) · Complete Company Buyout</span>
       </div>
       <div class="ticker-countdown">
-        <span class="ticker-countdown-label">Closes 31 Dec</span>
+        <span class="ticker-countdown-label" id="countdownLabel">Closes 31 Dec · IST</span>
         <div class="countdown-cells" aria-label="Countdown to 31 December">
           <span class="countdown-cell"><strong id="cdDays">00</strong><span>d</span></span>
           <span class="countdown-cell"><strong id="cdHours">00</strong><span>h</span></span>
@@ -77,16 +77,17 @@
     <!-- Editorial Masthead -->
     <section class="auction-masthead" aria-labelledby="biddingTitle">
       <div>
-        <span class="eyebrow">PRIVATE ACQUISITION AUCTION · HIGHEST BID BY 31ST DECEMBER</span>
-        <h1 id="biddingTitle">LIVE BIDDING LADDER &amp;<br><em>Direct ₹1 Crore Buyout.</em></h1>
+        <span class="eyebrow">PRIVATE ACQUISITION · 100% COMPANY BUYOUT</span>
+        <h1 id="biddingTitle">COMPLETE COMPANY<br><em>Acquisition &amp; Buyout.</em></h1>
       </div>
       <div class="auction-masthead-right">
         <p>
-          Track live valuation tiers and register your acquisition bid directly in any open slot below. The highest verified bidder closes on or before <strong id="statDeadline">31 December 2026</strong> — or claim the <strong>₹1 Crore Direct Buyout</strong> with zero bidding.
+          <strong>This is a complete company buyout, not an investment or fundraising round.</strong> Offers are for 100% acquisition of Reliv Medicare Private Limited, not a minority stake, franchise or individual kiosk purchase.
         </p>
+        <p>The highest verified offer is selected on or before <strong id="statDeadline">31 December 2026</strong> (11:59:59 PM IST). A verified <strong>₹1 Crore direct buyout</strong> bypasses bidding and proceeds directly to closing, subject to final acquisition documentation.</p>
         <div class="auction-stat-row">
-          <span class="auction-stat-chip">Verified Interest: <strong id="statTotalBids">0</strong></span>
-          <span class="auction-stat-chip">Current Top Tier: <strong id="statHighestActive">Open at ₹90 Lakh</strong></span>
+          <span class="auction-stat-chip">Listed buyers: <strong id="statTotalBids">—</strong></span>
+          <span class="auction-stat-chip">Highest listed tier: <strong id="statHighestActive">—</strong></span>
           <span class="auction-stat-chip">Direct Close: <strong>₹1 Crore</strong></span>
         </div>
       </div>
@@ -99,8 +100,8 @@
       <div class="poll-board">
         <div class="poll-board-head">
           <div class="poll-board-title">
-            <span>LIVE VALUATION ORDER BOOK &amp; POLLING LADDER</span>
-            <h2>Select an Open Valuation Tier</h2>
+            <span>FULL COMPANY PURCHASE PRICE</span>
+            <h2>Choose an acquisition tier</h2>
           </div>
           <div class="poll-board-legend" aria-hidden="true">
             <span><i class="legend-dot legend-dot--closed"></i>Locked</span>
@@ -114,9 +115,9 @@
       <!-- Sticky Right-Hand Bid Ticket -->
       <aside id="bidTicket" class="bid-ticket" aria-labelledby="ticketTitle">
         <div class="bid-ticket-head">
-          <span id="ticketKicker" class="bid-ticket-kicker">LIVE BID TICKET</span>
-          <h2 id="ticketTitle">Place Your Bid</h2>
-          <p id="ticketSub">Choose an open slot on the ladder or below. Your offer alerts the founders privately right away.</p>
+          <span id="ticketKicker" class="bid-ticket-kicker">ACQUISITION OFFER</span>
+          <h2 id="ticketTitle">Submit a Buyout Offer</h2>
+          <p id="ticketSub">Select an available full-company acquisition offer below. No payment or ownership transfer takes place through this form.</p>
         </div>
 
         <div id="ticketSlotPills" class="ticket-slot-pills" role="group" aria-label="Choose open bid slot"></div>
@@ -147,14 +148,14 @@
 
           <div class="ticket-field">
             <label for="bidNotes">Brief Acquisition Note (Optional)</label>
-            <textarea id="bidNotes" name="notes" rows="2" placeholder="Fund/company background or preferred diligence timeline..."></textarea>
+            <textarea id="bidNotes" name="notes" rows="2" placeholder="Buyer/company background or preferred due diligence timeline..."></textarea>
           </div>
 
           <p class="ticket-privacy">
-            Private server-side dispatch straight to the founders. Your email and contact details are never shown publicly.
+            This is a full-company acquisition request, not an investment application. Contact details are sent privately to the founders for verification; submission does not complete the sale.
           </p>
 
-          <button type="submit" id="bidSubmitBtn" class="poll-cta-btn">Submit Bid ↗</button>
+          <button type="submit" id="bidSubmitBtn" class="poll-cta-btn" disabled>Submit Acquisition Offer ↗</button>
           <div id="bidFormStatus" class="ticket-status" role="status" aria-live="polite" hidden></div>
         </form>
       </aside>
@@ -163,16 +164,16 @@
     <!-- Governance Strip -->
     <section class="auction-terms-strip" aria-label="Auction governance terms">
       <div class="auction-term">
-        <h3>01 · Highest Verified Bid by 31st Dec</h3>
-        <p>Offers registered in open slots are evaluated directly by the founders. The highest verified acquirer is chosen on or before 31st December.</p>
+        <h3>Competitive Acquisition</h3>
+        <p>The competitive route selects the highest verified offer by 31 December 2026. Each offer is for the whole company, not a share subscription.</p>
       </div>
       <div class="auction-term">
-        <h3>02 · Direct ₹1 Crore Instant Buyout</h3>
-        <p>Choosing ₹1 Crore skips all bidding rounds and proceeds directly to verification, private data room handover, and closing.</p>
+        <h3>₹1 Crore Direct Buyout</h3>
+        <p>A verified ₹1 Crore offer bypasses the competitive auction and proceeds directly to due diligence and closing. A completed direct sale closes all other tiers.</p>
       </div>
       <div class="auction-term">
-        <h3>03 · Founder-Verified Public Ledger</h3>
-        <p>Only founder-verified names and designations appear on the board. Closed slots reject new submissions at both UI and API level.</p>
+        <h3>Buyer Ledger</h3>
+        <p>The board lists buyer names and designations supplied by the founders. A listing is not proof of payment or a completed transaction. Closed tiers do not accept new offers.</p>
       </div>
     </section>
   </main>
@@ -183,7 +184,7 @@
       <div class="founder-panel-head">
         <div>
           <h2 id="founderDrawerTitle">Founder Bidding Controls</h2>
-          <p>Open/close any slot, adjust slot caps, and add or remove verified bidder listings.</p>
+          <p>Open/close any slot, adjust slot caps, and add or remove bidder listings.</p>
         </div>
         <button type="button" id="founderCloseBtn" class="founder-close-btn" aria-label="Close founder controls">&times;</button>
       </div>
@@ -224,7 +225,7 @@
           <ul>
             <li><a href="organisations.html">For Institutions</a></li>
             <li><a href="health-atm-franchise.html">Buy a Franchise</a></li>
-            <li><a href="bidding.html">Bidding Room</a></li>
+            <li><a href="bidding.html">Company Acquisition</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -265,7 +266,7 @@
           <li><a href="organisations.html" class="drawer-link"><span>For Institutions</span></a></li>
           <li><a href="health-atm-franchise.html" class="drawer-link"><span>Buy a Franchise</span></a></li>
           <li><a href="pricing.html" class="drawer-link"><span>Pricing &amp; Plans</span></a></li>
-          <li><a href="bidding.html" class="drawer-link is-current"><span>Live Bidding Room</span></a></li>
+          <li><a href="bidding.html" class="drawer-link is-current"><span>Company Acquisition</span></a></li>
           <li><a href="about.html" class="drawer-link"><span>About Us</span></a></li>
         </ul>
       </div>
@@ -273,6 +274,6 @@
   </aside>
 
   <script src="nav.js" defer></script>
-  <script src="bidding.js" defer></script>
+  <script src="bidding.js?v=20261221" defer></script>
 </body>
 </html>
