@@ -1,28 +1,17 @@
-# Founder Control Guide — `/bidding` Acquisition Ledger
+# Founder Control Guide — Live `/bidding` Room
 
-You have **100% control** over the `/bidding` page by editing a single file:
+You can manage **every slot and listing visually right in your browser** — no manual JSON editing required:
 
-- **`content/acquisition-bids.json`**
+1. Open **`/bidding?founder=1`** (or click **Founder Controls** in the bottom-right footer of `/bidding`).
+2. Inside the **Founder Bidding Controls** drawer, you can:
+   - **Open or Close ANY slot (`₹60L`, `₹75L`, `₹80L`, `₹90L`, `₹95L`, `₹1 Cr`)** with one toggle switch (`OPEN` vs `CLOSED / STOPPED`).
+   - **Adjust Slot Capacity** (`Slots: 6`, `1`, `2`, etc.) to drive each tier's live poll/fill progress bar.
+   - **Add or Remove verified bidder listings** (`Name` + `Designation`) directly inside any slot.
+   - **Stop All Bidding Globally** or **Mark ₹1 Cr Direct Buyout SOLD** with a single click.
+3. Click **Save Changes Live**:
+   - **Locally (`http://127.0.0.1:4173/bidding?founder=1`):** Saves directly into `content/acquisition-bids.json` on disk immediately (no passcode needed locally).
+   - **On Live Vercel (`https://relivkiosk.vercel.app/bidding?founder=1`):** Set two Vercel Environment Variables — `FOUNDER_ADMIN_KEY` (your private passcode) and `GITHUB_TOKEN` (a GitHub Personal Access Token with Contents write permission on `faizan3234/reliv-`) — and **Save Changes Live** commits straight to GitHub and redeploys automatically. You can also click **Download JSON** anytime.
 
-## 1. How to Add a Real Verified Bidder Name & Designation
-Inside any tier's `"bidders"` array, add an object with only `name` and `designation` (never include private contact details):
-
-```json
-"bidders": [
-  { "name": "Actual Buyer Name", "designation": "Co-Founder" }
-]
-```
-
-## 2. How to Stop Requests on Any Slot
-Set `"acceptingBids": false` and `"status": "filled"` on any tier.
-- The frontend immediately hides the submit button and marks the slot **Closed / Filled**.
-- The backend API (`/api/bid`) **also enforces this server-side**, rejecting any POST request targeting a closed tier.
-
-## 3. How to Close All Bidding or Mark ₹1 Crore Direct Buyout as Sold
-- Set `"biddingClosed": true` at the top of `content/acquisition-bids.json` to close all slots.
-- Set `"directBuyoutSold": true` when a ₹1 Crore direct buyout closes.
-
-## 4. Private Dual-Email Delivery (Hidden from Visitors)
-Submissions sent through `/api/bid` are dispatched server-side so neither recipient email address ever appears on `/bidding` or in frontend HTML/JS:
-- Default server-side recipients: `relivcustomercare.in@gmail.com` and `khanfaizan3234@gmail.com` (overridable via Vercel env vars `RELIV_BID_PRIMARY_EMAIL` and `RELIV_BID_CC_EMAIL`).
-- Optional instant API delivery: set `RESEND_API_KEY` (and optional `RESEND_FROM_EMAIL`) in Vercel Environment Variables. Without `RESEND_API_KEY`, `/api/bid` dispatches server-side via FormSubmit AJAX to both addresses (make sure you click the one-time FormSubmit activation link sent to each inbox on the very first test submission).
+## Private Dual-Email Alert (`/api/bid`)
+- Every submission on an open slot is sent privately server-side to both `relivcustomercare.in@gmail.com` and `khanfaizan3234@gmail.com` without exposing either email address in the UI or client-side code.
+- Any slot toggled to `CLOSED / STOPPED` is rejected both in the UI and server-side (`403`) by `/api/bid`.

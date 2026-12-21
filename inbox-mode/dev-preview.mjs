@@ -11,6 +11,7 @@ import proxy from './proxy.js';
 
 const require = createRequire(import.meta.url);
 const bidHandler = require('../api/bid.js');
+const bidAdminHandler = require('../api/bid-admin.js');
 
 const root = resolve(new URL('../', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 const port = Number(process.env.PORT || 4173);
@@ -38,6 +39,9 @@ const server = http.createServer(async (req, res) => {
   const fullUrl = new URL(req.url || '/', `http://127.0.0.1:${port}`);
   if (fullUrl.pathname === '/api/bid') {
     return bidHandler(req, res);
+  }
+  if (fullUrl.pathname === '/api/bid-admin') {
+    return bidAdminHandler(req, res);
   }
   const webReq = new Request(fullUrl.toString(), {
     method: req.method,

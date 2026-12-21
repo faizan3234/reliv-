@@ -88,4 +88,18 @@ try {
   globalThis.fetch = origFetch;
 }
 
-console.log('Bidding checks passed: hidden dual-email privacy, closed-slot 403 enforcement, open ₹90L/₹95L/₹1Cr dispatch, zero fabricated bidders.');
+// 5. Founder Admin API security check: remote requests without valid passcode must be blocked
+const adminHandler = require(resolve(root, 'api/bid-admin.js'));
+const prevKey = process.env.FOUNDER_ADMIN_KEY;
+process.env.FOUNDER_ADMIN_KEY = 'secret-test-key';
+try {
+  let adminOut = '';
+  const adminRes = { statusCode: 200, setHeader() {}, end(c = '') { adminOut += c; } };
+  await adminHandler({ method: 'POST', headers: { host: 'relivkiosk.vercel.app', 'x-founder-key': 'wrong' }, body: { config } }, adminRes);
+  assert.equal(adminRes.statusCode, 401, 'Expected 401 for wrong founder passcode');
+} finally {
+  if (prevKey === undefined) delete process.env.FOUNDER_ADMIN_KEY;
+  else process.env.FOUNDER_ADMIN_KEY = prevKey;
+}
+
+console.log('Bidding checks passed: hidden dual-email privacy, closed-slot 403 enforcement, open ₹90L/₹95L/₹1Cr dispatch, founder auth guard, zero fabricated bidders.');

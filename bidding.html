@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#cf420a">
   <meta name="robots" content="noindex, nofollow">
-  <title>Acquisition &amp; Direct Buyout Desk | Reliv Medicare</title>
-  <meta name="description" content="Private acquisition bidding reserve tiers (₹90 Lakh, ₹95 Lakh) and ₹1 Crore Direct Buyout desk for Reliv Medicare Private Limited. Closing 31 December.">
+  <title>Live Acquisition Bidding &amp; Direct ₹1 Cr Buyout | Reliv Medicare</title>
+  <meta name="description" content="Private live acquisition bidding ladder (₹60L to ₹95L) and Direct ₹1 Crore Buyout desk for Reliv Medicare Private Limited. Closing 31 December.">
 
   <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
@@ -52,133 +52,155 @@
       <a href="about.html">About</a>
     </nav>
     <div class="nav-actions">
-      <a href="#openSlots" class="btn btn-primary" style="min-height:40px; padding:0 18px; font-size:14px;">View Open Slots</a>
+      <a href="#bidTicket" class="btn btn-primary" style="min-height:40px; padding:0 18px; font-size:14px;">Place Bid</a>
     </div>
   </header>
 
-  <main id="main" class="bidding-main">
-    <section class="bidding-hero" aria-labelledby="biddingTitle">
-      <div class="bidding-hero-top">
-        <div>
-          <span class="bidding-kicker">
-            <span class="bidding-dot" aria-hidden="true"></span>
-            RELIV MEDICARE PRIVATE LIMITED · ACQUISITION &amp; BUYOUT DESK
-          </span>
-          <h1 id="biddingTitle">ACQUIRE RELIV.<br><em>Private Bidding &amp; Direct Buyout.</em></h1>
+  <main id="main" class="auction-shell">
+    <!-- Live Auction Telemetry & Countdown Bar -->
+    <div class="auction-ticker-bar" aria-label="Live bidding status and closing countdown">
+      <div class="ticker-live-group">
+        <span class="ticker-live-badge"><span class="ticker-live-dot" aria-hidden="true"></span> LIVE BIDDING ROOM</span>
+        <span class="ticker-headline">Reliv Medicare Private Limited (DPIIT DIPP287544) · Full Acquisition &amp; Kiosk IP</span>
+      </div>
+      <div class="ticker-countdown">
+        <span class="ticker-countdown-label">Closes 31 Dec</span>
+        <div class="countdown-cells" aria-label="Countdown to 31 December">
+          <span class="countdown-cell"><strong id="cdDays">00</strong><span>d</span></span>
+          <span class="countdown-cell"><strong id="cdHours">00</strong><span>h</span></span>
+          <span class="countdown-cell"><strong id="cdMins">00</strong><span>m</span></span>
+          <span class="countdown-cell"><strong id="cdSecs">00</strong><span>s</span></span>
         </div>
-        <p class="bidding-hero-lead">
-          Full acquisition window for <strong>Reliv Medicare Private Limited</strong> (DPIIT Startup India <code>DIPP287544</code>) — including the autonomous Smart Health Kiosk hardware architecture, proprietary workflow IP, and active Kolkata deployment. Highest verified offer closes on or before <strong>31st December</strong>, or secure an instant buyout at <strong>₹1 Crore</strong> with zero bidding.
+      </div>
+    </div>
+
+    <!-- Editorial Masthead -->
+    <section class="auction-masthead" aria-labelledby="biddingTitle">
+      <div>
+        <span class="eyebrow">PRIVATE ACQUISITION AUCTION · HIGHEST BID BY 31ST DECEMBER</span>
+        <h1 id="biddingTitle">LIVE BIDDING LADDER &amp;<br><em>Direct ₹1 Crore Buyout.</em></h1>
+      </div>
+      <div class="auction-masthead-right">
+        <p>
+          Track live valuation tiers and register your acquisition bid directly in any open slot below. The highest verified bidder closes on or before <strong id="statDeadline">31 December 2026</strong> — or claim the <strong>₹1 Crore Direct Buyout</strong> with zero bidding.
         </p>
-      </div>
-
-      <div class="bidding-kpi-strip" aria-label="Key acquisition terms">
-        <div class="bidding-kpi">
-          <span class="bidding-kpi-label">Closing Deadline</span>
-          <span class="bidding-kpi-value" id="kpiDeadline">31 December 2026</span>
-        </div>
-        <div class="bidding-kpi">
-          <span class="bidding-kpi-label">Open Slots Right Now</span>
-          <span class="bidding-kpi-value" id="kpiOpenSlots">₹90 Lakh · ₹95 Lakh · ₹1 Crore</span>
-        </div>
-        <div class="bidding-kpi">
-          <span class="bidding-kpi-label">Founder-Verified Ledger</span>
-          <span class="bidding-kpi-value" id="kpiInterestCount">0 Verified</span>
-        </div>
-        <div class="bidding-kpi bidding-kpi--dark">
-          <span class="bidding-kpi-label">Instant Buyout (No Bidding)</span>
-          <span class="bidding-kpi-value">₹1 Crore · Direct Close</span>
+        <div class="auction-stat-row">
+          <span class="auction-stat-chip">Verified Interest: <strong id="statTotalBids">0</strong></span>
+          <span class="auction-stat-chip">Current Top Tier: <strong id="statHighestActive">Open at ₹90 Lakh</strong></span>
+          <span class="auction-stat-chip">Direct Close: <strong>₹1 Crore</strong></span>
         </div>
       </div>
     </section>
 
-    <div id="biddingStatusBanner" class="bidding-status-banner" role="status" hidden></div>
+    <div id="auctionStatusBanner" class="auction-status-banner" role="status" hidden></div>
 
-    <!-- Flagship ₹1 Crore Direct Buyout -->
-    <section aria-label="Direct ₹1 Crore Buyout" id="directBuyoutMount"></section>
-
-    <!-- Open Reserve Tiers (₹90 Lakh & ₹95 Lakh) -->
-    <section id="openSlots" aria-labelledby="openSlotsHeading">
-      <div class="bidding-section-head">
-        <div>
-          <span class="eyebrow">OPEN ACQUISITION TIERS · ACTIVE UNTIL 31ST DECEMBER</span>
-          <h2 id="openSlotsHeading">Open Reserve Slots</h2>
+    <!-- Split-Screen Auction Room: Live Polling & Bidding Ladder (Left) + Sticky Order Ticket (Right) -->
+    <section class="auction-room-grid" aria-label="Live bidding ladder and bid ticket">
+      <div class="poll-board">
+        <div class="poll-board-head">
+          <div class="poll-board-title">
+            <span>LIVE VALUATION ORDER BOOK &amp; POLLING LADDER</span>
+            <h2>Select an Open Valuation Tier</h2>
+          </div>
+          <div class="poll-board-legend" aria-hidden="true">
+            <span><i class="legend-dot legend-dot--closed"></i>Locked</span>
+            <span><i class="legend-dot legend-dot--open"></i>Open Bid</span>
+            <span><i class="legend-dot legend-dot--direct"></i>Direct ₹1 Cr</span>
+          </div>
         </div>
-        <p>Select an open tier below and enter your email to notify the founders immediately. Highest verified offer wins on or before 31st December.</p>
+        <div id="pollLadder" class="poll-ladder"></div>
       </div>
-      <div id="openTiersGrid" class="bid-tier-grid"></div>
+
+      <!-- Sticky Right-Hand Bid Ticket -->
+      <aside id="bidTicket" class="bid-ticket" aria-labelledby="ticketTitle">
+        <div class="bid-ticket-head">
+          <span id="ticketKicker" class="bid-ticket-kicker">LIVE BID TICKET</span>
+          <h2 id="ticketTitle">Place Your Bid</h2>
+          <p id="ticketSub">Choose an open slot on the ladder or below. Your offer alerts the founders privately right away.</p>
+        </div>
+
+        <div id="ticketSlotPills" class="ticket-slot-pills" role="group" aria-label="Choose open bid slot"></div>
+
+        <form id="bidForm" novalidate>
+          <input type="hidden" id="bidTierId" name="tierId" value="">
+          <input type="text" id="bidWebsite" name="website" class="bid-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+          <div class="ticket-field">
+            <label for="bidName">Your Full Name *</label>
+            <input type="text" id="bidName" name="name" placeholder="Full Name" required autocomplete="name">
+          </div>
+
+          <div class="ticket-field">
+            <label for="bidDesignation">Designation / Title</label>
+            <input type="text" id="bidDesignation" name="designation" placeholder="e.g. Co-Founder / Managing Partner" autocomplete="organization-title">
+          </div>
+
+          <div class="ticket-field">
+            <label for="bidEmail">Official Email Address *</label>
+            <input type="email" id="bidEmail" name="email" placeholder="you@company.com" required autocomplete="email">
+          </div>
+
+          <div class="ticket-field">
+            <label for="bidPhone">Phone / WhatsApp (Optional)</label>
+            <input type="tel" id="bidPhone" name="phone" placeholder="+91 98765 43210" autocomplete="tel">
+          </div>
+
+          <div class="ticket-field">
+            <label for="bidNotes">Brief Acquisition Note (Optional)</label>
+            <textarea id="bidNotes" name="notes" rows="2" placeholder="Fund/company background or preferred diligence timeline..."></textarea>
+          </div>
+
+          <p class="ticket-privacy">
+            Private server-side dispatch straight to the founders. Your email and contact details are never shown publicly.
+          </p>
+
+          <button type="submit" id="bidSubmitBtn" class="poll-cta-btn">Submit Bid ↗</button>
+          <div id="bidFormStatus" class="ticket-status" role="status" aria-live="polite" hidden></div>
+        </form>
+      </aside>
     </section>
 
-    <!-- Closed / Stopped Tiers (₹60 Lakh, ₹75 Lakh, ₹80 Lakh) -->
-    <section id="closedSlots" aria-labelledby="closedSlotsHeading">
-      <div class="bidding-section-head">
-        <div>
-          <span class="eyebrow">CLOSED / STOPPED TIERS · FOUNDER-LOCKED</span>
-          <h2 id="closedSlotsHeading">Earlier Reserve Tiers (Closed)</h2>
-        </div>
-        <p>Earlier reserve bands are closed and no longer accepting new requests. Only founder-verified names and designations appear in the ledger.</p>
+    <!-- Governance Strip -->
+    <section class="auction-terms-strip" aria-label="Auction governance terms">
+      <div class="auction-term">
+        <h3>01 · Highest Verified Bid by 31st Dec</h3>
+        <p>Offers registered in open slots are evaluated directly by the founders. The highest verified acquirer is chosen on or before 31st December.</p>
       </div>
-      <div id="closedTiersGrid" class="bid-tier-grid bid-tier-grid--closed"></div>
-    </section>
-
-    <!-- Clear Acquisition Governance Terms -->
-    <section class="bidding-terms-box" aria-label="Acquisition rules and confidentiality">
-      <div class="bidding-term">
-        <h3>01 · Highest Bid by 31st December</h3>
-        <p>All verified offers submitted in open tiers are evaluated directly by the founding team. The highest verified bidder will be selected on or before 31st December.</p>
+      <div class="auction-term">
+        <h3>02 · Direct ₹1 Crore Instant Buyout</h3>
+        <p>Choosing ₹1 Crore skips all bidding rounds and proceeds directly to verification, private data room handover, and closing.</p>
       </div>
-      <div class="bidding-term">
-        <h3>02 · Direct ₹1 Crore Immediate Close</h3>
-        <p>Selecting the ₹1 Crore Direct Buyout track bypasses all competitive bidding — the acquisition proceeds directly to verification, NDA data room, and transfer.</p>
-      </div>
-      <div class="bidding-term">
-        <h3>03 · Strictly Private Dispatch</h3>
-        <p>Your submission is sent directly and privately to the founders through a server-side dispatch channel. No personal contact information is ever displayed publicly.</p>
+      <div class="auction-term">
+        <h3>03 · Founder-Verified Public Ledger</h3>
+        <p>Only founder-verified names and designations appear on the board. Closed slots reject new submissions at both UI and API level.</p>
       </div>
     </section>
   </main>
 
-  <!-- Private Offer Submission Modal -->
-  <div id="bidModal" class="bid-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bidModalTitle" hidden>
-    <div class="bid-modal-card">
-      <button type="button" id="bidModalClose" class="bid-modal-close" aria-label="Close offer form">&times;</button>
-      <span id="bidModalKicker" class="bid-modal-kicker">OPEN ACQUISITION SLOT</span>
-      <h2 id="bidModalTitle" class="bid-modal-title">Register Interest</h2>
-      <p id="bidModalSub" class="bid-modal-sub">Enter your details to dispatch an instant private alert to the Reliv founding team.</p>
-
-      <form id="bidForm" novalidate>
-        <input type="hidden" id="bidTierId" name="tierId" value="">
-        <input type="text" id="bidWebsite" name="website" class="bid-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-
-        <div class="bid-form-grid">
-          <div class="bid-field">
-            <label for="bidName">Your Full Name *</label>
-            <input type="text" id="bidName" name="name" placeholder="Full Name" required autocomplete="name">
-          </div>
-          <div class="bid-field">
-            <label for="bidDesignation">Designation / Role</label>
-            <input type="text" id="bidDesignation" name="designation" placeholder="e.g. Co-Founder / Managing Partner" autocomplete="organization-title">
-          </div>
-          <div class="bid-field">
-            <label for="bidEmail">Official Email Address *</label>
-            <input type="email" id="bidEmail" name="email" placeholder="you@company.com" required autocomplete="email">
-          </div>
-          <div class="bid-field">
-            <label for="bidPhone">Phone / WhatsApp (Optional)</label>
-            <input type="tel" id="bidPhone" name="phone" placeholder="+91 98765 43210" autocomplete="tel">
-          </div>
-          <div class="bid-field bid-field--full">
-            <label for="bidNotes">Acquisition Note / Timeline (Optional)</label>
-            <textarea id="bidNotes" name="notes" rows="3" placeholder="Share your fund/company background or preferred diligence timeline..."></textarea>
-          </div>
+  <!-- Founder-Only Slot & Listing Control Drawer -->
+  <div id="founderBackdrop" class="founder-backdrop" role="dialog" aria-modal="true" aria-labelledby="founderDrawerTitle" hidden>
+    <div class="founder-panel">
+      <div class="founder-panel-head">
+        <div>
+          <h2 id="founderDrawerTitle">Founder Bidding Controls</h2>
+          <p>Open/close any slot, adjust slot caps, and add or remove verified bidder listings.</p>
         </div>
+        <button type="button" id="founderCloseBtn" class="founder-close-btn" aria-label="Close founder controls">&times;</button>
+      </div>
 
-        <p class="bid-privacy-note">
-          Dispatched securely and privately to Reliv Medicare’s founding desk. Only founder-approved entries are ever added to the public ledger; your email and phone are never published.
-        </p>
+      <div id="founderBody" class="founder-panel-body"></div>
 
-        <button type="submit" id="bidSubmitBtn" class="bid-action-btn">Submit Acquisition Interest ↗</button>
-        <div id="bidFormStatus" class="bid-form-status" role="status" aria-live="polite" hidden></div>
-      </form>
+      <div class="founder-panel-foot">
+        <div class="ticket-field" style="margin:0;">
+          <label for="founderKeyInput">Founder Passcode (required on live Vercel; optional on localhost)</label>
+          <input type="password" id="founderKeyInput" placeholder="Enter FOUNDER_ADMIN_KEY (leave blank on 127.0.0.1)" autocomplete="off">
+        </div>
+        <div class="founder-foot-actions">
+          <button type="button" id="founderSaveBtn" class="poll-cta-btn" style="flex:1;">Save Changes Live</button>
+          <button type="button" id="founderDownloadBtn" class="founder-trigger-btn" style="min-height:44px;padding:0 16px;">Download JSON</button>
+        </div>
+        <div id="founderSaveStatus" class="founder-save-status" role="status" aria-live="polite"></div>
+      </div>
     </div>
   </div>
 
@@ -202,7 +224,7 @@
           <ul>
             <li><a href="organisations.html">For Institutions</a></li>
             <li><a href="health-atm-franchise.html">Buy a Franchise</a></li>
-            <li><a href="bidding.html">Acquisition Desk</a></li>
+            <li><a href="bidding.html">Bidding Room</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -216,7 +238,7 @@
       </div>
       <div class="footer-bottom">
         <span>&copy; 2026 Reliv Medicare Private Limited &middot; DPIIT DIPP287544</span>
-        <span>Kolkata, West Bengal, India</span>
+        <button type="button" class="founder-trigger-btn" data-open-founder>Founder Controls</button>
       </div>
     </div>
   </footer>
@@ -243,7 +265,7 @@
           <li><a href="organisations.html" class="drawer-link"><span>For Institutions</span></a></li>
           <li><a href="health-atm-franchise.html" class="drawer-link"><span>Buy a Franchise</span></a></li>
           <li><a href="pricing.html" class="drawer-link"><span>Pricing &amp; Plans</span></a></li>
-          <li><a href="bidding.html" class="drawer-link is-current"><span>Acquisition Desk</span></a></li>
+          <li><a href="bidding.html" class="drawer-link is-current"><span>Live Bidding Room</span></a></li>
           <li><a href="about.html" class="drawer-link"><span>About Us</span></a></li>
         </ul>
       </div>
