@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#cf420a">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Acquisition &amp; Direct Buyout Desk | Reliv Medicare</title>
+  <meta name="description" content="Private acquisition bidding reserve tiers (₹90 Lakh, ₹95 Lakh) and ₹1 Crore Direct Buyout desk for Reliv Medicare Private Limited. Closing 31 December.">
+
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16x16.png">
+  <link rel="shortcut icon" href="icons/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="premium.css">
+  <link rel="stylesheet" href="editorial.css">
+  <link rel="stylesheet" href="reliv-refinement.css">
+  <link rel="stylesheet" href="seo-content.css">
+  <link rel="stylesheet" href="bidding.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Instrument+Serif:ital@0;1&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header>
+    <div class="header-left">
+      <button class="left-nav-btn" id="leftNavBtn" aria-label="Open Navigation Menu" title="Open Navigation Menu" aria-expanded="false" aria-controls="navDrawer">
+        <span class="three-dots-icon" aria-hidden="true">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </span>
+        <span class="left-nav-label">Navigation</span>
+      </button>
+      <a class="brand" href="index.html" aria-label="Reliv Home">
+        <img src="icons/reliv-wordmark.svg" alt="Reliv" width="108" height="32">
+      </a>
+    </div>
+    <nav class="main-nav" aria-label="Main Navigation">
+      <a href="index.html">Home</a>
+      <a href="how-it-works.html">How It Works</a>
+      <a href="organisations.html">For Institutions</a>
+      <a href="health-atm-franchise.html">Buy a Franchise</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="about.html">About</a>
+    </nav>
+    <div class="nav-actions">
+      <a href="#openSlots" class="btn btn-primary" style="min-height:40px; padding:0 18px; font-size:14px;">View Open Slots</a>
+    </div>
+  </header>
+
+  <main id="main" class="bidding-main">
+    <section class="bidding-hero" aria-labelledby="biddingTitle">
+      <div class="bidding-hero-top">
+        <div>
+          <span class="bidding-kicker">
+            <span class="bidding-dot" aria-hidden="true"></span>
+            RELIV MEDICARE PRIVATE LIMITED · ACQUISITION &amp; BUYOUT DESK
+          </span>
+          <h1 id="biddingTitle">ACQUIRE RELIV.<br><em>Private Bidding &amp; Direct Buyout.</em></h1>
+        </div>
+        <p class="bidding-hero-lead">
+          Full acquisition window for <strong>Reliv Medicare Private Limited</strong> (DPIIT Startup India <code>DIPP287544</code>) — including the autonomous Smart Health Kiosk hardware architecture, proprietary workflow IP, and active Kolkata deployment. Highest verified offer closes on or before <strong>31st December</strong>, or secure an instant buyout at <strong>₹1 Crore</strong> with zero bidding.
+        </p>
+      </div>
+
+      <div class="bidding-kpi-strip" aria-label="Key acquisition terms">
+        <div class="bidding-kpi">
+          <span class="bidding-kpi-label">Closing Deadline</span>
+          <span class="bidding-kpi-value" id="kpiDeadline">31 December 2026</span>
+        </div>
+        <div class="bidding-kpi">
+          <span class="bidding-kpi-label">Open Slots Right Now</span>
+          <span class="bidding-kpi-value" id="kpiOpenSlots">₹90 Lakh · ₹95 Lakh · ₹1 Crore</span>
+        </div>
+        <div class="bidding-kpi">
+          <span class="bidding-kpi-label">Founder-Verified Ledger</span>
+          <span class="bidding-kpi-value" id="kpiInterestCount">0 Verified</span>
+        </div>
+        <div class="bidding-kpi bidding-kpi--dark">
+          <span class="bidding-kpi-label">Instant Buyout (No Bidding)</span>
+          <span class="bidding-kpi-value">₹1 Crore · Direct Close</span>
+        </div>
+      </div>
+    </section>
+
+    <div id="biddingStatusBanner" class="bidding-status-banner" role="status" hidden></div>
+
+    <!-- Flagship ₹1 Crore Direct Buyout -->
+    <section aria-label="Direct ₹1 Crore Buyout" id="directBuyoutMount"></section>
+
+    <!-- Open Reserve Tiers (₹90 Lakh & ₹95 Lakh) -->
+    <section id="openSlots" aria-labelledby="openSlotsHeading">
+      <div class="bidding-section-head">
+        <div>
+          <span class="eyebrow">OPEN ACQUISITION TIERS · ACTIVE UNTIL 31ST DECEMBER</span>
+          <h2 id="openSlotsHeading">Open Reserve Slots</h2>
+        </div>
+        <p>Select an open tier below and enter your email to notify the founders immediately. Highest verified offer wins on or before 31st December.</p>
+      </div>
+      <div id="openTiersGrid" class="bid-tier-grid"></div>
+    </section>
+
+    <!-- Closed / Stopped Tiers (₹60 Lakh, ₹75 Lakh, ₹80 Lakh) -->
+    <section id="closedSlots" aria-labelledby="closedSlotsHeading">
+      <div class="bidding-section-head">
+        <div>
+          <span class="eyebrow">CLOSED / STOPPED TIERS · FOUNDER-LOCKED</span>
+          <h2 id="closedSlotsHeading">Earlier Reserve Tiers (Closed)</h2>
+        </div>
+        <p>Earlier reserve bands are closed and no longer accepting new requests. Only founder-verified names and designations appear in the ledger.</p>
+      </div>
+      <div id="closedTiersGrid" class="bid-tier-grid bid-tier-grid--closed"></div>
+    </section>
+
+    <!-- Clear Acquisition Governance Terms -->
+    <section class="bidding-terms-box" aria-label="Acquisition rules and confidentiality">
+      <div class="bidding-term">
+        <h3>01 · Highest Bid by 31st December</h3>
+        <p>All verified offers submitted in open tiers are evaluated directly by the founding team. The highest verified bidder will be selected on or before 31st December.</p>
+      </div>
+      <div class="bidding-term">
+        <h3>02 · Direct ₹1 Crore Immediate Close</h3>
+        <p>Selecting the ₹1 Crore Direct Buyout track bypasses all competitive bidding — the acquisition proceeds directly to verification, NDA data room, and transfer.</p>
+      </div>
+      <div class="bidding-term">
+        <h3>03 · Strictly Private Dispatch</h3>
+        <p>Your submission is sent directly and privately to the founders through a server-side dispatch channel. No personal contact information is ever displayed publicly.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Private Offer Submission Modal -->
+  <div id="bidModal" class="bid-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bidModalTitle" hidden>
+    <div class="bid-modal-card">
+      <button type="button" id="bidModalClose" class="bid-modal-close" aria-label="Close offer form">&times;</button>
+      <span id="bidModalKicker" class="bid-modal-kicker">OPEN ACQUISITION SLOT</span>
+      <h2 id="bidModalTitle" class="bid-modal-title">Register Interest</h2>
+      <p id="bidModalSub" class="bid-modal-sub">Enter your details to dispatch an instant private alert to the Reliv founding team.</p>
+
+      <form id="bidForm" novalidate>
+        <input type="hidden" id="bidTierId" name="tierId" value="">
+        <input type="text" id="bidWebsite" name="website" class="bid-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+        <div class="bid-form-grid">
+          <div class="bid-field">
+            <label for="bidName">Your Full Name *</label>
+            <input type="text" id="bidName" name="name" placeholder="Full Name" required autocomplete="name">
+          </div>
+          <div class="bid-field">
+            <label for="bidDesignation">Designation / Role</label>
+            <input type="text" id="bidDesignation" name="designation" placeholder="e.g. Co-Founder / Managing Partner" autocomplete="organization-title">
+          </div>
+          <div class="bid-field">
+            <label for="bidEmail">Official Email Address *</label>
+            <input type="email" id="bidEmail" name="email" placeholder="you@company.com" required autocomplete="email">
+          </div>
+          <div class="bid-field">
+            <label for="bidPhone">Phone / WhatsApp (Optional)</label>
+            <input type="tel" id="bidPhone" name="phone" placeholder="+91 98765 43210" autocomplete="tel">
+          </div>
+          <div class="bid-field bid-field--full">
+            <label for="bidNotes">Acquisition Note / Timeline (Optional)</label>
+            <textarea id="bidNotes" name="notes" rows="3" placeholder="Share your fund/company background or preferred diligence timeline..."></textarea>
+          </div>
+        </div>
+
+        <p class="bid-privacy-note">
+          Dispatched securely and privately to Reliv Medicare’s founding desk. Only founder-approved entries are ever added to the public ledger; your email and phone are never published.
+        </p>
+
+        <button type="submit" id="bidSubmitBtn" class="bid-action-btn">Submit Acquisition Interest ↗</button>
+        <div id="bidFormStatus" class="bid-form-status" role="status" aria-live="polite" hidden></div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="minimal-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html"><img src="icons/reliv-wordmark.svg" alt="Reliv" width="108" height="32"></a>
+          <p>Reliv Medicare Private Limited · Smart Health Kiosk &amp; Preventive Health Infrastructure, Kolkata, India.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="how-it-works.html">How It Works</a></li>
+            <li><a href="pricing.html">Pricing &amp; ROI</a></li>
+            <li><a href="locations.html">Find a Kiosk</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Partnerships</h4>
+          <ul>
+            <li><a href="organisations.html">For Institutions</a></li>
+            <li><a href="health-atm-franchise.html">Buy a Franchise</a></li>
+            <li><a href="bidding.html">Acquisition Desk</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="legal/privacy.html">Privacy Policy</a></li>
+            <li><a href="legal/terms.html">Terms of Service</a></li>
+            <li><a href="legal/disclaimer.html">Medical Disclaimer</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Reliv Medicare Private Limited &middot; DPIIT DIPP287544</span>
+        <span>Kolkata, West Bengal, India</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Left Slide-Out Navigation Drawer -->
+  <div class="nav-drawer-backdrop" id="navDrawerBackdrop" aria-hidden="true"></div>
+  <aside class="nav-drawer" id="navDrawer" aria-label="Main Navigation Drawer" aria-hidden="true">
+    <div class="nav-drawer-header">
+      <a class="drawer-brand" href="index.html" aria-label="Reliv Home">
+        <img src="icons/reliv-wordmark.svg" alt="Reliv" width="104" height="30">
+      </a>
+      <button class="nav-drawer-close" id="navDrawerClose" aria-label="Close navigation menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="nav-drawer-body">
+      <div class="drawer-section">
+        <span class="drawer-section-title">Navigation</span>
+        <ul class="drawer-nav-list">
+          <li><a href="index.html" class="drawer-link"><span>Home</span></a></li>
+          <li><a href="organisations.html" class="drawer-link"><span>For Institutions</span></a></li>
+          <li><a href="health-atm-franchise.html" class="drawer-link"><span>Buy a Franchise</span></a></li>
+          <li><a href="pricing.html" class="drawer-link"><span>Pricing &amp; Plans</span></a></li>
+          <li><a href="bidding.html" class="drawer-link is-current"><span>Acquisition Desk</span></a></li>
+          <li><a href="about.html" class="drawer-link"><span>About Us</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+  <script src="nav.js" defer></script>
+  <script src="bidding.js" defer></script>
+</body>
+</html>

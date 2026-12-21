@@ -1,0 +1,70 @@
+{
+  "title": "Reliv Medicare — Private Acquisition & Direct Buyout Desk",
+  "closingDate": "31 December 2026",
+  "closingNote": "Highest verified acquisition offer will be selected on or before 31st December. A verified ₹1 Crore direct buyout concludes the acquisition immediately with no bidding.",
+  "biddingClosed": false,
+  "directBuyoutSold": false,
+  "tiers": [
+    {
+      "id": "tier-60l",
+      "amount": "₹60 Lakh",
+      "amountNumeric": 6000000,
+      "badge": "Tier 01 · Closed",
+      "status": "filled",
+      "acceptingBids": false,
+      "summary": "Slot closed by founder — no longer accepting new requests.",
+      "bidders": []
+    },
+    {
+      "id": "tier-75l",
+      "amount": "₹75 Lakh",
+      "amountNumeric": 7500000,
+      "badge": "Tier 02 · Closed",
+      "status": "filled",
+      "acceptingBids": false,
+      "summary": "Slot closed by founder — no longer accepting new requests.",
+      "bidders": []
+    },
+    {
+      "id": "tier-80l",
+      "amount": "₹80 Lakh",
+      "amountNumeric": 8000000,
+      "badge": "Tier 03 · Closed",
+      "status": "filled",
+      "acceptingBids": false,
+      "summary": "Slot closed by founder — no longer accepting new requests.",
+      "bidders": []
+    },
+    {
+      "id": "tier-90l",
+      "amount": "₹90 Lakh",
+      "amountNumeric": 9000000,
+      "badge": "Tier 04 · Open Reserve",
+      "status": "open",
+      "acceptingBids": true,
+      "summary": "Open for verified acquisition offers before 31st December.",
+      "bidders": []
+    },
+    {
+      "id": "tier-95l",
+      "amount": "₹95 Lakh",
+      "amountNumeric": 9500000,
+      "badge": "Tier 05 · Priority Tier",
+      "status": "open",
+      "acceptingBids": true,
+      "summary": "Priority acquisition tier — highest verified offer selected by 31st December.",
+      "bidders": []
+    },
+    {
+      "id": "tier-1cr",
+      "amount": "₹1 Crore",
+      "amountNumeric": 10000000,
+      "badge": "Direct Buyout · No Bidding",
+      "status": "direct",
+      "isDirectBuyout": true,
+      "acceptingBids": true,
+      "summary": "Immediate full acquisition — skips bidding and closes directly upon verification.",
+      "bidders": []
+    }
+  ]
+}

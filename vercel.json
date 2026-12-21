@@ -3,6 +3,12 @@
     "entrypoint": "inbox-mode/proxy.js",
     "matcher": "/((?!assets/|icons/|awards/|api/|admin/|kiosk/|_vercel/|\\.well-known/).*)"
   },
+  "rewrites": [
+    {
+      "source": "/bidding",
+      "destination": "/bidding.html"
+    }
+  ],
   "redirects": [
     {
       "source": "/index.html",
@@ -84,6 +90,28 @@
         {
           "key": "X-Robots-Tag",
           "value": "noindex"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/bidding",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/bidding.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     },

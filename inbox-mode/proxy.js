@@ -2,6 +2,7 @@ import { renderInboxModeHtml } from './template.js';
 
 const PRESERVED_PREFIXES = [
   '/api',
+  '/bidding',
   '/admin',
   '/dashboard',
   '/portal',
@@ -26,6 +27,7 @@ const PRESERVED_PREFIXES = [
 const ASSET_PREFIXES = ['/assets/', '/icons/', '/awards/', '/scripts/', '/content/'];
 
 const PRESERVED_EXACT_PATHS = new Set([
+  '/bidding.html',
   '/robots.txt',
   '/sitemap.xml',
   '/site.webmanifest',

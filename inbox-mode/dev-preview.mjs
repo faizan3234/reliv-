@@ -6,7 +6,11 @@
 import http from 'node:http';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
+import { createRequire } from 'node:module';
 import proxy from './proxy.js';
+
+const require = createRequire(import.meta.url);
+const bidHandler = require('../api/bid.js');
 
 const root = resolve(new URL('../', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 const port = Number(process.env.PORT || 4173);
@@ -32,6 +36,9 @@ const MIME = {
 
 const server = http.createServer(async (req, res) => {
   const fullUrl = new URL(req.url || '/', `http://127.0.0.1:${port}`);
+  if (fullUrl.pathname === '/api/bid') {
+    return bidHandler(req, res);
+  }
   const webReq = new Request(fullUrl.toString(), {
     method: req.method,
     headers: req.headers,
