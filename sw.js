@@ -3,7 +3,7 @@
  */
 'use strict';
 
-const CACHE_NAME = 'reliv-public-v8';
+const CACHE_NAME = 'reliv-public-v9';
 const CORE_ASSETS = [
   '/', '/index.html', '/404.html',
   '/immersive.css', '/immersive.js', '/reliv-refinement.css',
@@ -13,7 +13,7 @@ const CORE_ASSETS = [
   '/icons/reliv-wordmark.svg', '/icons/favicon.svg',
   '/site.webmanifest'
 ];
-const PERSONAL_ROUTE = /^\/(?:api|account|auth|login|logout|checkout|payment|payments|orders?|reports?|records?|patient|medical-records)(?:\/|$)/i;
+const PERSONAL_ROUTE = /^\/(?:api|account|auth|login|logout|checkout|payment|payments|orders?|reports?|records?|patient|medical-records|healthcare-partners(?:\.html)?)(?:\/|$)/i;
 
 function isCacheable(response) {
   return response && response.ok && (response.type === 'basic' || response.type === 'default');

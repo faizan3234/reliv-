@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f6f2ed">
+  <meta name="description" content="Submit a confidential strategic acquisition proposal for Reliv Medicare Private Limited.">
+  <title>Healthcare Partners | Reliv Medicare — Acquisition Proposal</title>
+  <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg">
+  <link rel="stylesheet" href="/healthcare-partners.css">
+  <script src="/healthcare-partners.js" defer></script>
+</head>
+<body class="hp-page">
+  <a class="hp-skip" href="#proposal">Skip to proposal</a>
+  <header class="hp-header">
+    <div class="hp-header-inner">
+      <a href="/" aria-label="Reliv Medicare home"><img class="hp-logo" src="/icons/reliv-wordmark.svg" width="108" height="32" alt="Reliv"></a>
+      <span class="hp-header-label">Corporate acquisition desk</span>
+    </div>
+  </header>
+  <main class="hp-main" id="main">
+    <aside class="hp-intro" aria-labelledby="page-title">
+      <p class="hp-kicker">Healthcare partners</p>
+      <h1 id="page-title">Strategic acquisition proposal.</h1>
+      <p class="hp-lead">Reliv Medicare Private Limited welcomes proposals from healthcare groups, institutions and prospective acquirers interested in majority or complete company ownership.</p>
+      <div class="hp-key-facts">
+        <div class="hp-fact"><span>Ownership available for proposal</span><strong>90–100%</strong></div>
+        <div class="hp-fact"><span>Offer price</span><strong>Propose your own</strong></div>
+        <div class="hp-fact"><span>Transaction</span><strong>Company acquisition</strong></div>
+      </div>
+      <div class="hp-next">
+        <h2>What happens next?</h2>
+        <p>The founders review your proposal and contact you directly to discuss the offer, due diligence and transaction terms.</p>
+        <p>Submitting this form does not constitute acceptance of an offer or a binding sale. No payment is requested.</p>
+      </div>
+    </aside>
+
+    <section class="hp-card" id="proposal" aria-labelledby="form-heading">
+      <div class="hp-card-heading">
+        <h2 id="form-heading">Submit your acquisition proposal</h2>
+        <p>Required details are marked with an asterisk (*).</p>
+      </div>
+      <noscript><p class="hp-alert">JavaScript is needed to submit this form. Please enable it and reload the page.</p></noscript>
+      <form id="hp-form" action="/api/healthcare-partners" method="post">
+        <fieldset>
+          <legend>Buyer details</legend>
+          <div class="hp-fields">
+            <div class="hp-field"><label for="hp-name">Full name *</label><input id="hp-name" name="name" required maxlength="120" autocomplete="name" placeholder="Full name"></div>
+            <div class="hp-field"><label for="hp-designation">Designation *</label><input id="hp-designation" name="designation" required maxlength="120" autocomplete="organization-title" placeholder="e.g. CEO, Director"></div>
+            <div class="hp-field hp-span"><label for="hp-company">Organisation / buyer entity *</label><input id="hp-company" name="organisation" required maxlength="160" autocomplete="organization" placeholder="Company, healthcare group or independent buyer"></div>
+            <div class="hp-field"><label for="hp-email">Email address *</label><input id="hp-email" name="email" type="email" required maxlength="160" autocomplete="email" placeholder="name@organisation.com"></div>
+            <div class="hp-field"><label for="hp-phone">Phone / WhatsApp</label><input id="hp-phone" name="phone" type="tel" maxlength="40" autocomplete="tel" placeholder="+91"></div>
+            <div class="hp-field"><label for="hp-type">Buyer type *</label><select id="hp-type" name="buyerType" required><option value="" selected disabled>Select buyer type</option><option value="Healthcare group / hospital">Healthcare group / hospital</option><option value="Diagnostic / pharmacy network">Diagnostic / pharmacy network</option><option value="Corporate / strategic buyer">Corporate / strategic buyer</option><option value="Investment firm / acquisition vehicle">Investment firm / acquisition vehicle</option><option value="Independent buyer">Independent buyer</option><option value="Authorised representative">Authorised representative</option><option value="Other">Other</option></select></div>
+            <div class="hp-field"><label for="hp-location">City / country</label><input id="hp-location" name="location" maxlength="120" autocomplete="address-level2" placeholder="e.g. Kolkata, India"></div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Acquisition proposal</legend>
+          <div class="hp-fields">
+            <div class="hp-field"><label for="hp-ownership">Proposed ownership (%) *</label><div class="hp-input-suffix"><input id="hp-ownership" name="ownership" type="number" min="90" max="100" step="0.1" inputmode="decimal" required placeholder="98"><span aria-hidden="true">%</span></div><small>Enter a percentage between 90 and 100.</small></div>
+            <div class="hp-field"><label for="hp-timeline">Preferred transaction timeline</label><select id="hp-timeline" name="timeline"><option value="">Select if known</option><option value="Within 30 days">Within 30 days</option><option value="30–60 days">30–60 days</option><option value="60–90 days">60–90 days</option><option value="More than 90 days">More than 90 days</option><option value="Open to discussion">Open to discussion</option></select></div>
+            <div class="hp-field hp-span">
+              <label for="hp-price">Total proposed purchase price (INR) *</label>
+              <div class="hp-price-fields"><input id="hp-price" name="price" type="number" min="0.01" step="0.01" inputmode="decimal" required placeholder="25"><select id="hp-unit" name="unit" aria-label="Price unit"><option value="lakh">Lakh (₹)</option><option value="crore">Crore (₹)</option><option value="rupee">Rupees (₹)</option></select></div>
+              <small>Enter the total consideration for the ownership percentage selected above, not a valuation or investment round.</small>
+              <p class="hp-preview" id="hp-preview" aria-live="polite" hidden></p>
+            </div>
+            <div class="hp-field hp-span"><label for="hp-notes">Notes for the founders</label><textarea id="hp-notes" name="notes" rows="5" maxlength="2000" placeholder="Share your acquisition rationale, conditions, proposed structure, questions or other details you would like the founders to consider."></textarea><small>Please do not include bank details, passwords or patient information.</small></div>
+          </div>
+        </fieldset>
+        <div class="hp-trap" aria-hidden="true"><label for="hp-fax">Leave this field empty</label><input id="hp-fax" name="fax" type="text" tabindex="-1" autocomplete="off"></div>
+        <label class="hp-consent"><input type="checkbox" id="hp-consent" name="consent" required><span>I confirm that these details are accurate to the best of my knowledge and agree to be contacted by Reliv regarding this acquisition proposal. *</span></label>
+        <p class="hp-privacy">Your proposal and contact information will be sent to the Reliv acquisition team through email delivery services, not displayed on the public bidding ledger.</p>
+        <button type="submit" id="hp-submit" class="hp-submit" disabled>Submit acquisition proposal <span aria-hidden="true">→</span></button>
+        <p id="hp-status" class="hp-alert" role="alert" hidden></p>
+      </form>
+      <div id="hp-success" class="hp-success" tabindex="-1" role="status" hidden>
+        <div class="hp-success-icon" aria-hidden="true">✓</div>
+        <h2>Proposal submitted</h2>
+        <p>Your proposal has been sent to the Reliv acquisition desk for review. The team may contact you using the details provided.</p>
+        <p class="hp-reference">Reference: <strong id="hp-reference"></strong></p>
+        <p class="hp-success-note">This acknowledgement is not an acceptance or completed acquisition.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="hp-footer"><span>© 2026 Reliv Medicare Private Limited · Kolkata, India</span><a href="mailto:relivcustomercare.in@gmail.com">Contact Reliv</a></footer>
+</body>
+</html>
