@@ -45,7 +45,9 @@
     return Boolean(config.biddingClosed || config.directBuyoutSold || !Number.isFinite(deadline) || Date.now() >= deadline);
   }
   function isTierOpen(config, tier) {
-    return !isWindowClosed(config) && tier.acceptingBids === true && bidderCount(tier) < capacity(tier);
+    // Competitive offers are not limited by the number of listed buyers.
+    // The direct-buyout route retains its separate capacity rule.
+    return !isWindowClosed(config) && tier.acceptingBids === true && (!tier.isDirectBuyout || bidderCount(tier) < capacity(tier));
   }
 
   const esc = (str) =>
@@ -175,8 +177,6 @@
           const isDirect = Boolean(tier.isDirectBuyout);
           const isOpen = isTierOpen(config, tier);
           const bidders = Array.isArray(tier.bidders) ? tier.bidders : [];
-          const cap = capacity(tier);
-          const pct = Math.min(100, Math.round((bidders.length / cap) * 100));
 
           const rowCls = [
             'poll-row',
@@ -205,14 +205,11 @@
 
           const meterLeft = isDirect
             ? 'Full Company Buyout · No Bidding'
-            : isOpen
-            ? `${bidders.length} listed · Accepting offers`
             : `${bidders.length} listed ${bidders.length === 1 ? 'buyer' : 'buyers'}`;
 
-          const available = Math.max(0, cap - bidders.length);
           const meterRight = isDirect
             ? (config.directBuyoutSold ? 'Sold' : isOpen ? 'Direct route' : 'Closed')
-            : isOpen ? `${available} ${available === 1 ? 'slot' : 'slots'} available` : 'No new offers';
+            : isOpen ? 'Accepting new offers' : 'No new offers';
 
           const bidderChips = bidders.length
             ? bidders
@@ -248,7 +245,6 @@
                   <span>${meterLeft}</span>
                   <span>${meterRight}</span>
                 </div>
-                ${isOpen && !isDirect ? `<div class="poll-bar-track" aria-hidden="true"><div class="poll-bar-fill" style="width:${pct}%"></div></div>` : ''}
                 <div class="poll-bidders-wrap">${bidderChips}</div>
               </div>
               <div class="poll-action-col">${actionBtn}</div>
@@ -270,7 +266,7 @@
         ticketPills.innerHTML = '';
         if (bidTierInput) bidTierInput.value = '';
         if (ticketKicker) ticketKicker.textContent = 'WINDOW CLOSED';
-        if (ticketTitle) ticketTitle.textContent = config.directBuyoutSold ? 'Acquired (Direct ₹1 Cr)' : 'All Slots Closed';
+        if (ticketTitle) ticketTitle.textContent = config.directBuyoutSold ? 'Acquired (Direct ₹1 Cr)' : 'All Tiers Closed';
         if (ticketSub) ticketSub.textContent = 'No acquisition tiers are currently accepting offers.';
         if (bidSubmitBtn) {
           bidSubmitBtn.disabled = true;
@@ -391,13 +387,13 @@
                   <input type="checkbox" data-toggle-open="${tIdx}" ${tier.acceptingBids ? 'checked' : ''}>
                   <span>${tier.acceptingBids ? 'OPEN (Accepting Bids)' : 'CLOSED / STOPPED'}</span>
                 </label>
-                <label style="font-size:11.5px;font-weight:700;color:#5c5148;">
-                  Slots:
+                ${tier.isDirectBuyout ? `<label style="font-size:11.5px;font-weight:700;color:#5c5148;">
+                  Direct listings limit:
                   <input type="number" min="1" max="50" class="founder-cap-input" data-tier-cap="${tIdx}" value="${Number(tier.slotCapacity) || 1}">
-                </label>
+                </label>` : ''}
               </div>
             </div>
-            ${bidderRows || '<div style="font-size:12px;color:#7d7064;">No names listed in this slot yet.</div>'}
+            ${bidderRows || '<div style="font-size:12px;color:#7d7064;">No names listed in this tier yet.</div>'}
             <div class="founder-add-row">
               <input type="text" placeholder="Buyer Name" data-add-name="${tIdx}">
               <input type="text" placeholder="Designation (e.g. Co-Founder)" data-add-role="${tIdx}">

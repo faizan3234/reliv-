@@ -13,8 +13,8 @@
       "amountNumeric": 6000000,
       "slotCapacity": 6,
       "badge": "Tier 01",
-      "status": "filled",
-      "acceptingBids": false,
+      "status": "open",
+      "acceptingBids": true,
       "summary": "Entry acquisition reserve band.",
       "bidders": [
         {
@@ -43,8 +43,8 @@
       "amountNumeric": 7500000,
       "slotCapacity": 1,
       "badge": "Tier 02",
-      "status": "filled",
-      "acceptingBids": false,
+      "status": "open",
+      "acceptingBids": true,
       "summary": "Mid-tier acquisition reserve band.",
       "bidders": [
         {
@@ -65,8 +65,8 @@
       "amountNumeric": 8000000,
       "slotCapacity": 2,
       "badge": "Tier 03",
-      "status": "filled",
-      "acceptingBids": false,
+      "status": "open",
+      "acceptingBids": true,
       "summary": "Growth valuation reserve band.",
       "bidders": [
         {
