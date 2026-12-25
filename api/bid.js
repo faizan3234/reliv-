@@ -149,10 +149,11 @@ module.exports = async function handler(req, res) {
 
   const count = Array.isArray(tier.bidders) ? tier.bidders.length : 0;
   const cap = Math.max(1, Number(tier.slotCapacity) || 1);
-  if (tier.acceptingBids !== true || count >= cap) {
+  // Existing names do not reserve or fill competitive tiers.
+  if (tier.acceptingBids !== true || (tier.isDirectBuyout && count >= cap)) {
     res.statusCode = 403;
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    return res.end(JSON.stringify({ ok: false, error: `${tier.amount} slot is closed and not accepting new requests.` }));
+    return res.end(JSON.stringify({ ok: false, error: `${tier.amount} tier is closed and not accepting new requests.` }));
   }
 
   const name = String(body.name || '').trim().slice(0, 120);

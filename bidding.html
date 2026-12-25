@@ -120,7 +120,7 @@
           <p id="ticketSub">Select an available full-company acquisition offer below. No payment or ownership transfer takes place through this form.</p>
         </div>
 
-        <div id="ticketSlotPills" class="ticket-slot-pills" role="group" aria-label="Choose open bid slot"></div>
+        <div id="ticketSlotPills" class="ticket-slot-pills" role="group" aria-label="Choose an open acquisition tier"></div>
 
         <form id="bidForm" novalidate>
           <input type="hidden" id="bidTierId" name="tierId" value="">
@@ -173,7 +173,7 @@
       </div>
       <div class="auction-term">
         <h3>Buyer Ledger</h3>
-        <p>The board lists buyer names and designations supplied by the founders. A listing is not proof of payment or a completed transaction. Closed tiers do not accept new offers.</p>
+        <p>Existing buyer listings do not prevent new competitive offers at an open tier. The listed names and designations are supplied by the founders; a listing is not proof of payment or a completed transaction.</p>
       </div>
     </section>
   </main>
@@ -184,7 +184,7 @@
       <div class="founder-panel-head">
         <div>
           <h2 id="founderDrawerTitle">Founder Bidding Controls</h2>
-          <p>Open/close any slot, adjust slot caps, and add or remove bidder listings.</p>
+          <p>Open or close individual tiers and manage buyer listings. Competitive tiers accept additional offers regardless of listed buyer count.</p>
         </div>
         <button type="button" id="founderCloseBtn" class="founder-close-btn" aria-label="Close founder controls">&times;</button>
       </div>
@@ -274,6 +274,6 @@
   </aside>
 
   <script src="nav.js" defer></script>
-  <script src="bidding.js?v=20261221" defer></script>
+  <script src="bidding.js?v=20261225-open-tiers" defer></script>
 </body>
 </html>
