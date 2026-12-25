@@ -16,7 +16,7 @@
   <a class="hp-skip" href="#proposal">Skip to proposal</a>
   <header class="hp-header">
     <div class="hp-header-inner">
-      <a href="/" aria-label="Reliv Medicare home"><img class="hp-logo" src="/icons/reliv-wordmark.svg" width="108" height="32" alt="Reliv"></a>
+      <img class="hp-logo" src="/icons/reliv-wordmark.svg" width="108" height="32" alt="Reliv">
       <span class="hp-header-label">Corporate acquisition desk</span>
     </div>
   </header>
@@ -24,7 +24,7 @@
     <aside class="hp-intro" aria-labelledby="page-title">
       <p class="hp-kicker">Healthcare partners</p>
       <h1 id="page-title">Strategic acquisition proposal.</h1>
-      <p class="hp-lead">Reliv Medicare Private Limited welcomes proposals from healthcare groups, institutions and prospective acquirers interested in majority or complete company ownership.</p>
+      <p class="hp-lead">Reliv Medicare Private Limited invites strategic acquisition proposals from healthcare groups, institutions and qualified buyers interested in acquiring 90–100% of the company. This is a company acquisition opportunity, not a fundraising round.</p>
       <div class="hp-key-facts">
         <div class="hp-fact"><span>Ownership available for proposal</span><strong>90–100%</strong></div>
         <div class="hp-fact"><span>Offer price</span><strong>Propose your own</strong></div>
@@ -32,59 +32,80 @@
       </div>
       <div class="hp-next">
         <h2>What happens next?</h2>
-        <p>The founders review your proposal and contact you directly to discuss the offer, due diligence and transaction terms.</p>
-        <p>Submitting this form does not constitute acceptance of an offer or a binding sale. No payment is requested.</p>
+        <p>The founders will review your proposed consideration, transaction timeline and preferred operating structure before contacting you to discuss the next steps.</p>
+        <p>All preferences are indicative and subject to mutual agreement, due diligence and definitive documentation. No payment is requested through this form.</p>
       </div>
     </aside>
 
     <section class="hp-card" id="proposal" aria-labelledby="form-heading">
       <div class="hp-card-heading">
-        <h2 id="form-heading">Submit your acquisition proposal</h2>
-        <p>Required details are marked with an asterisk (*).</p>
+        <h2 id="form-heading">Confidential acquisition proposal</h2>
+        <p>Please share your indicative offer and acquisition preferences. Required fields are marked with an asterisk (*).</p>
       </div>
       <noscript><p class="hp-alert">JavaScript is needed to submit this form. Please enable it and reload the page.</p></noscript>
       <form id="hp-form" action="/api/healthcare-partners" method="post">
         <fieldset>
-          <legend>Buyer details</legend>
+          <legend>Buyer and organisation</legend>
           <div class="hp-fields">
             <div class="hp-field"><label for="hp-name">Full name *</label><input id="hp-name" name="name" required maxlength="120" autocomplete="name" placeholder="Full name"></div>
             <div class="hp-field"><label for="hp-designation">Designation *</label><input id="hp-designation" name="designation" required maxlength="120" autocomplete="organization-title" placeholder="e.g. CEO, Director"></div>
             <div class="hp-field hp-span"><label for="hp-company">Organisation / buyer entity *</label><input id="hp-company" name="organisation" required maxlength="160" autocomplete="organization" placeholder="Company, healthcare group or independent buyer"></div>
             <div class="hp-field"><label for="hp-email">Email address *</label><input id="hp-email" name="email" type="email" required maxlength="160" autocomplete="email" placeholder="name@organisation.com"></div>
-            <div class="hp-field"><label for="hp-phone">Phone / WhatsApp</label><input id="hp-phone" name="phone" type="tel" maxlength="40" autocomplete="tel" placeholder="+91"></div>
+            <div class="hp-field"><label for="hp-phone" id="hp-phone-label">Phone / WhatsApp</label><input id="hp-phone" name="phone" type="tel" maxlength="40" autocomplete="tel" placeholder="+91"></div>
             <div class="hp-field"><label for="hp-type">Buyer type *</label><select id="hp-type" name="buyerType" required><option value="" selected disabled>Select buyer type</option><option value="Healthcare group / hospital">Healthcare group / hospital</option><option value="Diagnostic / pharmacy network">Diagnostic / pharmacy network</option><option value="Corporate / strategic buyer">Corporate / strategic buyer</option><option value="Investment firm / acquisition vehicle">Investment firm / acquisition vehicle</option><option value="Independent buyer">Independent buyer</option><option value="Authorised representative">Authorised representative</option><option value="Other">Other</option></select></div>
             <div class="hp-field"><label for="hp-location">City / country</label><input id="hp-location" name="location" maxlength="120" autocomplete="address-level2" placeholder="e.g. Kolkata, India"></div>
           </div>
         </fieldset>
         <fieldset>
-          <legend>Acquisition proposal</legend>
+          <legend>Proposed commercial terms</legend>
           <div class="hp-fields">
             <div class="hp-field"><label for="hp-ownership">Proposed ownership (%) *</label><div class="hp-input-suffix"><input id="hp-ownership" name="ownership" type="number" min="90" max="100" step="0.1" inputmode="decimal" required placeholder="98"><span aria-hidden="true">%</span></div><small>Enter a percentage between 90 and 100.</small></div>
-            <div class="hp-field"><label for="hp-timeline">Preferred transaction timeline</label><select id="hp-timeline" name="timeline"><option value="">Select if known</option><option value="Within 30 days">Within 30 days</option><option value="30–60 days">30–60 days</option><option value="60–90 days">60–90 days</option><option value="More than 90 days">More than 90 days</option><option value="Open to discussion">Open to discussion</option></select></div>
+            <div class="hp-field"><label for="hp-timeline">Target acquisition closing date *</label><select id="hp-timeline" name="timeline" required><option value="" selected disabled>Select preferred timeline</option><option>Within 7 days</option><option>Within 14 days</option><option>Within 30 days</option><option>30–60 days</option><option>60–90 days</option><option>More than 90 days</option><option>Open to discussion</option></select></div>
             <div class="hp-field hp-span">
               <label for="hp-price">Total proposed purchase price (INR) *</label>
               <div class="hp-price-fields"><input id="hp-price" name="price" type="number" min="0.01" step="0.01" inputmode="decimal" required placeholder="25"><select id="hp-unit" name="unit" aria-label="Price unit"><option value="lakh">Lakh (₹)</option><option value="crore">Crore (₹)</option><option value="rupee">Rupees (₹)</option></select></div>
               <small>Enter the total consideration for the ownership percentage selected above, not a valuation or investment round.</small>
               <p class="hp-preview" id="hp-preview" aria-live="polite" hidden></p>
             </div>
-            <div class="hp-field hp-span"><label for="hp-notes">Notes for the founders</label><textarea id="hp-notes" name="notes" rows="5" maxlength="2000" placeholder="Share your acquisition rationale, conditions, proposed structure, questions or other details you would like the founders to consider."></textarea><small>Please do not include bank details, passwords or patient information.</small></div>
+            <div class="hp-field"><label for="hp-urgency">When would you like to begin discussions? *</label><select id="hp-urgency" name="urgency" required><option value="" selected disabled>Select urgency</option><option>Immediately (within 48 hours)</option><option>Within 7 days</option><option>Within 14 days</option><option>Within 30 days</option><option>Exploratory / no fixed date</option></select></div>
+            <div class="hp-field"><label for="hp-payment">Preferred payment structure</label><select id="hp-payment" name="paymentStructure"><option value="">Select if known</option><option>Single payment at closing</option><option>Staged payments / milestones</option><option>Combination of upfront and deferred consideration</option><option>Open to discussion</option></select></div>
+            <div class="hp-field hp-span"><label for="hp-readiness">Purchase funding / internal approval status</label><select id="hp-readiness" name="fundingReadiness"><option value="">Select if known</option><option>Ready to proceed, subject to due diligence</option><option>Internal approval in progress</option><option>Funding arrangements in progress</option><option>Initial evaluation</option><option>Prefer to discuss privately</option></select><small>No proof of funds or financial account information is requested at this stage.</small></div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Founder involvement and transition</legend>
+          <p class="hp-section-note">Indicate how you would prefer the company to be operated after acquisition. These preferences are subject to an agreed transaction structure.</p>
+          <div class="hp-fields">
+            <div class="hp-field hp-span"><label for="hp-founder-role">Preferred role of the existing founder(s) after acquisition *</label><select id="hp-founder-role" name="founderRole" required><option value="" selected disabled>Select preferred founder involvement</option><option>Retain founder(s) as strategic decision-makers</option><option>Retain founder(s) in operating / technical leadership</option><option>Retain founder(s) as advisors, without decision authority</option><option>Time-limited handover, then independent management</option><option>Fully independent management; no ongoing founder role</option><option>Open to discussion</option></select><small id="hp-founder-note" hidden>Independent management has no ongoing founder role; any short-term handover can still be agreed below.</small></div>
+            <div class="hp-field hp-span"><label for="hp-governance">Preferred decision-making arrangement</label><select id="hp-governance" name="governance"><option value="">Select if known</option><option>Acquirer retains final decision-making authority</option><option>Shared strategic decisions within an agreed scope</option><option>Delegated product / technology responsibilities</option><option>To be agreed based on the founder role</option></select></div>
+            <div class="hp-field"><label for="hp-support">Preferred founder support / handover period</label><select id="hp-support" name="transitionSupport"><option value="">Select if known</option><option>No continued support required</option><option>Up to 2 weeks</option><option>1 month</option><option>3 months</option><option>6 months or longer</option><option>Open to discussion</option></select></div>
+            <div class="hp-field"><label for="hp-engagement">Preferred ongoing founder engagement</label><select id="hp-engagement" name="founderEngagement"><option value="">Select if applicable</option><option>Employment / leadership role</option><option>Advisory or consultancy arrangement</option><option>Board / strategic role</option><option>Not applicable — independent management</option><option>Open to discussion</option></select><small>Any ongoing compensation or role would be agreed separately.</small></div>
+            <div class="hp-field hp-span"><label for="hp-plan">Intended direction for Reliv after acquisition</label><select id="hp-plan" name="strategicDirection"><option value="">Select if known</option><option>Integrate into existing healthcare operations</option><option>Scale Reliv as a standalone business</option><option>Expand kiosk sales, leasing and distribution</option><option>Develop the technology and product portfolio</option><option>Other / to be discussed</option></select></div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Next steps and additional information</legend>
+          <div class="hp-fields">
+            <div class="hp-field"><label for="hp-next-step">Preferred next step</label><select id="hp-next-step" name="nextStep"><option value="">Select if known</option><option>Schedule a founder discussion</option><option>Review technical and business information</option><option>Request a product demonstration</option><option>Proceed to formal due diligence</option><option>Discuss a written offer / letter of intent</option></select></div>
+            <div class="hp-field"><label for="hp-contact">Preferred contact method</label><select id="hp-contact" name="contactMethod"><option value="">No preference</option><option>Email</option><option>Phone / WhatsApp</option><option>Video meeting</option></select></div>
+            <div class="hp-field hp-span"><label for="hp-notes">Additional terms, conditions or notes for the founders</label><textarea id="hp-notes" name="notes" rows="5" maxlength="2000" placeholder="Share your strategic rationale, proposed founder arrangements, offer conditions, due diligence requirements or questions."></textarea><small>Please do not include bank details, passwords or patient information.</small></div>
           </div>
         </fieldset>
         <div class="hp-trap" aria-hidden="true"><label for="hp-fax">Leave this field empty</label><input id="hp-fax" name="fax" type="text" tabindex="-1" autocomplete="off"></div>
-        <label class="hp-consent"><input type="checkbox" id="hp-consent" name="consent" required><span>I confirm that these details are accurate to the best of my knowledge and agree to be contacted by Reliv regarding this acquisition proposal. *</span></label>
-        <p class="hp-privacy">Your proposal and contact information will be sent to the Reliv acquisition team through email delivery services, not displayed on the public bidding ledger.</p>
+        <label class="hp-consent"><input type="checkbox" id="hp-consent" name="consent" required><span>I confirm that I am the prospective buyer or am authorised to submit this proposal, that the information is accurate to the best of my knowledge, and that Reliv may contact me regarding it. *</span></label>
+        <p class="hp-privacy">Your information is sent privately to the authorised Reliv acquisition desk through server-side email delivery. It will not be published on the bidding ledger.</p>
         <button type="submit" id="hp-submit" class="hp-submit" disabled>Submit acquisition proposal <span aria-hidden="true">→</span></button>
         <p id="hp-status" class="hp-alert" role="alert" hidden></p>
       </form>
       <div id="hp-success" class="hp-success" tabindex="-1" role="status" hidden>
         <div class="hp-success-icon" aria-hidden="true">✓</div>
         <h2>Proposal submitted</h2>
-        <p>Your proposal has been sent to the Reliv acquisition desk for review. The team may contact you using the details provided.</p>
+        <p>Your proposal has been submitted to the Reliv acquisition desk for review. The founders may contact you using the details provided.</p>
         <p class="hp-reference">Reference: <strong id="hp-reference"></strong></p>
         <p class="hp-success-note">This acknowledgement is not an acceptance or completed acquisition.</p>
       </div>
     </section>
   </main>
-  <footer class="hp-footer"><span>© 2026 Reliv Medicare Private Limited · Kolkata, India</span><a href="mailto:relivcustomercare.in@gmail.com">Contact Reliv</a></footer>
+  <footer class="hp-footer"><span>© 2026 Reliv Medicare Private Limited · Kolkata, India</span><span>Corporate acquisition desk</span></footer>
 </body>
 </html>
