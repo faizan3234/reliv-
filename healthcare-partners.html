@@ -10,7 +10,7 @@
   <title>Healthcare Partners | Reliv Medicare — Acquisition Proposal</title>
   <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg">
   <link rel="stylesheet" href="/healthcare-partners.css">
-  <script src="/healthcare-partners.js" defer></script>
+  <script src="/healthcare-partners.js?v=20261225-timing" defer></script>
 </head>
 <body class="hp-page">
   <a class="hp-skip" href="#proposal">Skip to proposal</a>
@@ -27,7 +27,7 @@
       <p class="hp-lead">Reliv Medicare Private Limited invites strategic acquisition proposals from healthcare groups, institutions and qualified buyers interested in acquiring 90–100% of the company. This is a company acquisition opportunity, not a fundraising round.</p>
       <div class="hp-key-facts">
         <div class="hp-fact"><span>Ownership available for proposal</span><strong>90–100%</strong></div>
-        <div class="hp-fact"><span>Offer price</span><strong>Propose your own</strong></div>
+        <div class="hp-fact"><span>Indicative offer</span><strong>₹1 lakh onwards</strong></div>
         <div class="hp-fact"><span>Transaction</span><strong>Company acquisition</strong></div>
       </div>
       <div class="hp-next">
@@ -59,16 +59,25 @@
         <fieldset>
           <legend>Proposed commercial terms</legend>
           <div class="hp-fields">
-            <div class="hp-field"><label for="hp-ownership">Proposed ownership (%) *</label><div class="hp-input-suffix"><input id="hp-ownership" name="ownership" type="number" min="90" max="100" step="0.1" inputmode="decimal" required placeholder="98"><span aria-hidden="true">%</span></div><small>Enter a percentage between 90 and 100.</small></div>
-            <div class="hp-field"><label for="hp-timeline">Target acquisition closing date *</label><select id="hp-timeline" name="timeline" required><option value="" selected disabled>Select preferred timeline</option><option>Within 7 days</option><option>Within 14 days</option><option>Within 30 days</option><option>30–60 days</option><option>60–90 days</option><option>More than 90 days</option><option>Open to discussion</option></select></div>
+            <div class="hp-field hp-span"><label for="hp-ownership">Proposed ownership (%) *</label><div class="hp-input-suffix"><input id="hp-ownership" name="ownership" type="number" min="90" max="100" step="0.1" inputmode="decimal" required placeholder="98"><span aria-hidden="true">%</span></div><small>Enter a percentage between 90 and 100.</small></div>
             <div class="hp-field hp-span">
-              <label for="hp-price">Total proposed purchase price (INR) *</label>
-              <div class="hp-price-fields"><input id="hp-price" name="price" type="number" min="0.01" step="0.01" inputmode="decimal" required placeholder="25"><select id="hp-unit" name="unit" aria-label="Price unit"><option value="lakh">Lakh (₹)</option><option value="crore">Crore (₹)</option><option value="rupee">Rupees (₹)</option></select></div>
-              <small>Enter the total consideration for the ownership percentage selected above, not a valuation or investment round.</small>
+              <label for="hp-price">Total acquisition offer *</label>
+              <div class="hp-price-fields"><input id="hp-price" name="price" type="number" min="1" step="any" inputmode="decimal" aria-describedby="hp-price-help hp-preview" required placeholder="e.g. 25"><select id="hp-unit" name="unit" aria-label="Offer amount unit"><option value="lakh">Lakh (₹)</option><option value="crore">Crore (₹)</option></select></div>
+              <small id="hp-price-help">Minimum ₹1 lakh. Enter your preferred total purchase consideration for the ownership percentage selected above, with no preset upper limit.</small>
               <p class="hp-preview" id="hp-preview" aria-live="polite" hidden></p>
             </div>
-            <div class="hp-field"><label for="hp-urgency">When would you like to begin discussions? *</label><select id="hp-urgency" name="urgency" required><option value="" selected disabled>Select urgency</option><option>Immediately (within 48 hours)</option><option>Within 7 days</option><option>Within 14 days</option><option>Within 30 days</option><option>Exploratory / no fixed date</option></select></div>
-            <div class="hp-field"><label for="hp-payment">Preferred payment structure</label><select id="hp-payment" name="paymentStructure"><option value="">Select if known</option><option>Single payment at closing</option><option>Staged payments / milestones</option><option>Combination of upfront and deferred consideration</option><option>Open to discussion</option></select></div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Acquisition and payment timeline</legend>
+          <p class="hp-section-note">Indicate your preferred transaction speed and when you could make the agreed purchase payment, subject to due diligence and final documentation.</p>
+          <div class="hp-fields">
+            <div class="hp-field"><label for="hp-urgency">When would you like to initiate discussions? *</label><select id="hp-urgency" name="urgency" required><option value="" selected disabled>Select preferred timing</option><option>Immediately (within 24 hours)</option><option>Within 48 hours</option><option>By the end of this week</option><option>Within 7 days</option><option>Within 14 days</option><option>Within 30 days</option><option>Exploratory / no fixed date</option></select></div>
+            <div class="hp-field"><label for="hp-timeline">Preferred acquisition completion *</label><select id="hp-timeline" name="timeline" required><option value="" selected disabled>Select target timeline</option><option>As soon as practicable (expedited closing)</option><option>By the end of this week</option><option>Within 7 days</option><option>Within 14 days</option><option>Within 30 days</option><option>31–60 days</option><option>61–90 days</option><option>More than 90 days</option><option>Flexible / subject to due diligence</option></select><small>How soon would you like to complete the acquisition, measured from today?</small></div>
+            <div class="hp-field hp-span"><label for="hp-payment">Preferred payment structure *</label><select id="hp-payment" name="paymentStructure" required><option value="" selected disabled>Select payment structure</option><option>Single payment at closing</option><option>Staged payments / milestones</option><option>Combination of upfront and deferred consideration</option><option>Open to discussion</option></select></div>
+            <div class="hp-field hp-span"><label for="hp-payment-timeline">How soon could you make the agreed payment after your offer is accepted? *</label><select id="hp-payment-timeline" name="paymentTimeline" required><option value="" selected disabled>Select earliest payment timing</option><option>Immediately (same day as acceptance)</option><option>Within 24 hours</option><option>Within 48 hours</option><option>Within 3 business days</option><option>By the end of the week of acceptance</option><option>Within 7 days</option><option>Within 14 days</option><option>Within 30 days</option><option>More than 30 days</option><option>To be agreed after due diligence</option></select><small id="hp-payment-help">Indicate timing for the full purchase payment, or the initial payment if staged. Payment remains subject to the mutually agreed transaction formalities.</small></div>
+            <div class="hp-field" id="hp-initial-wrap" hidden><label for="hp-initial-payment">Proposed initial payment (% of offer)</label><div class="hp-input-suffix"><input id="hp-initial-payment" name="initialPaymentPercent" type="number" min="0.1" max="99.9" step="0.1" inputmode="decimal" placeholder="e.g. 50" disabled><span aria-hidden="true">%</span></div><small>Optional, if a staged payment structure is proposed.</small></div>
+            <div class="hp-field" id="hp-settlement-wrap" hidden><label for="hp-settlement">Target full settlement after acceptance *</label><select id="hp-settlement" name="settlementTimeline" disabled><option value="" selected disabled>Select full settlement timeline</option><option>Within 7 days</option><option>Within 14 days</option><option>Within 30 days</option><option>31–60 days</option><option>61–90 days</option><option>More than 90 days</option><option>Subject to mutually agreed milestones</option></select></div>
             <div class="hp-field hp-span"><label for="hp-readiness">Purchase funding / internal approval status</label><select id="hp-readiness" name="fundingReadiness"><option value="">Select if known</option><option>Ready to proceed, subject to due diligence</option><option>Internal approval in progress</option><option>Funding arrangements in progress</option><option>Initial evaluation</option><option>Prefer to discuss privately</option></select><small>No proof of funds or financial account information is requested at this stage.</small></div>
           </div>
         </fieldset>
@@ -80,6 +89,7 @@
             <div class="hp-field hp-span"><label for="hp-governance">Preferred decision-making arrangement</label><select id="hp-governance" name="governance"><option value="">Select if known</option><option>Acquirer retains final decision-making authority</option><option>Shared strategic decisions within an agreed scope</option><option>Delegated product / technology responsibilities</option><option>To be agreed based on the founder role</option></select></div>
             <div class="hp-field"><label for="hp-support">Preferred founder support / handover period</label><select id="hp-support" name="transitionSupport"><option value="">Select if known</option><option>No continued support required</option><option>Up to 2 weeks</option><option>1 month</option><option>3 months</option><option>6 months or longer</option><option>Open to discussion</option></select></div>
             <div class="hp-field"><label for="hp-engagement">Preferred ongoing founder engagement</label><select id="hp-engagement" name="founderEngagement"><option value="">Select if applicable</option><option>Employment / leadership role</option><option>Advisory or consultancy arrangement</option><option>Board / strategic role</option><option>Not applicable — independent management</option><option>Open to discussion</option></select><small>Any ongoing compensation or role would be agreed separately.</small></div>
+            <div class="hp-field hp-span"><label for="hp-founder-commitment">Expected time commitment of retained founder(s)</label><select id="hp-founder-commitment" name="founderCommitment"><option value="">Select if applicable</option><option>Full-time executive involvement</option><option>Part-time operating involvement</option><option>Periodic strategic decision-making</option><option>Advisory support when requested</option><option>No ongoing commitment</option><option>To be agreed</option></select></div>
             <div class="hp-field hp-span"><label for="hp-plan">Intended direction for Reliv after acquisition</label><select id="hp-plan" name="strategicDirection"><option value="">Select if known</option><option>Integrate into existing healthcare operations</option><option>Scale Reliv as a standalone business</option><option>Expand kiosk sales, leasing and distribution</option><option>Develop the technology and product portfolio</option><option>Other / to be discussed</option></select></div>
           </div>
         </fieldset>
