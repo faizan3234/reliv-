@@ -9,7 +9,10 @@ const proposal = {
   name: 'Test Buyer', designation: 'Director', organisation: 'Test Healthcare',
   email: 'buyer@example.com', phone: '+91 98765 43210', buyerType: 'Healthcare group / hospital',
   location: 'Kolkata, India', ownership: '98', price: '25', unit: 'lakh',
-  timeline: '30–60 days', notes: 'Considering majority acquisition <test>', consent: true, fax: ''
+  timeline: '30–60 days', urgency: 'Within 7 days', paymentStructure: 'Single payment at closing',
+  fundingReadiness: 'Ready to proceed, subject to due diligence', founderRole: 'Retain founder(s) as strategic decision-makers',
+  governance: 'Shared strategic decisions within an agreed scope', transitionSupport: '1 month', founderEngagement: 'Board / strategic role',
+  strategicDirection: 'Scale Reliv as a standalone business', nextStep: 'Schedule a founder discussion', contactMethod: 'Email', notes: 'Considering majority acquisition <test>', consent: true, fax: ''
 };
 function request(body = proposal, method = 'POST', headers = { 'content-type': 'application/json' }) {
   const res = { statusCode: 200, headers: {}, setHeader(key, val) { this.headers[key] = val; }, end(raw) { this.body = JSON.parse(raw); } };
@@ -26,9 +29,10 @@ test('validated proposals email the acquisition desk privately; failures never r
   let success = true;
   let fallbackSuccess = true;
   let activation = false;
+  let partialFailure = false;
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     calls.push({ url, body: JSON.parse(options.body) });
-    return url.includes('resend.com') ? { ok: success } : { ok: true, json: async () => ({ success: fallbackSuccess ? 'true' : 'false', message: activation ? 'Please activate your form' : 'Submitted' }) };
+    return url.includes('resend.com') ? { ok: success } : { ok: true, json: async () => ({ success: fallbackSuccess && !(partialFailure && String(url).includes('acquisitions%40example.com')) ? 'true' : 'false', message: activation ? 'Please activate your form' : 'Submitted' }) };
   });
 
   const accepted = await request();
@@ -40,6 +44,13 @@ test('validated proposals email the acquisition desk privately; failures never r
   assert.match(calls[0].body.text, /Ownership proposed: 98%/);
   assert.match(calls[0].body.text, /Purchase price \(numeric INR\): 2500000/);
   assert.match(calls[0].body.html, /&lt;test&gt;/);
+  assert.match(calls[0].body.html, /Founder involvement and transition/);
+  for (const key of ['urgency','paymentStructure','fundingReadiness','founderRole','governance','transitionSupport','founderEngagement','strategicDirection','nextStep','contactMethod']) assert.ok(calls[0].body.text.includes(proposal[key]), 'Missing field ' + key);
+  assert.ok(!JSON.stringify(accepted.body).includes('founder@example.com'));
+  const independent = await request({ ...proposal, founderRole: 'Fully independent management; no ongoing founder role', governance: '', founderEngagement: '' });
+  assert.equal(independent.statusCode, 200);
+  assert.match(calls.at(-1).body.text, /Acquirer retains final decision-making authority/);
+  assert.match(calls.at(-1).body.text, /Not applicable — independent management/);
   assert.ok(!JSON.stringify(accepted.body).includes(proposal.email));
 
   for (const [price, unit, ownership, numeric] of [['0.75', 'crore', '90', 7500000], ['10000000', 'rupee', '100', 10000000], ['12.5', 'lakh', '99.5', 1250000]]) {
@@ -53,7 +64,7 @@ test('validated proposals email the acquisition desk privately; failures never r
     { name: '' }, { designation: '' }, { organisation: '' }, { buyerType: '' },
     { email: 'not-an-email' }, { phone: 'abc' }, { ownership: '89.9' }, { ownership: '100.1' },
     { ownership: '97.12' }, { ownership: [98] }, { price: '0' }, { price: '-25' },
-    { price: '2.5', unit: 'rupee' }, { price: [25] }, { unit: 'invalid' }, { consent: false }, { fax: 'spam' }, { notes: 'x'.repeat(2001) }
+    { price: '2.5', unit: 'rupee' }, { price: [25] }, { unit: 'invalid' }, { consent: false }, { fax: 'spam' }, { notes: 'x'.repeat(2001) }, { urgency: '' }, { timeline: '' }, { founderRole: '' }, { founderRole: 'Fully independent management; no ongoing founder role' }, { governance: 'random' }, { contactMethod: 'Phone / WhatsApp', phone: '' }
   ]) assert.equal((await request({ ...proposal, ...invalid })).statusCode, 400, JSON.stringify(invalid));
   assert.equal((await request(proposal, 'GET')).statusCode, 405);
   assert.equal((await request(proposal, 'POST', { 'content-type': 'text/plain' })).statusCode, 400);
@@ -63,6 +74,9 @@ test('validated proposals email the acquisition desk privately; failures never r
   const fallback = await request();
   assert.equal(fallback.statusCode, 200);
   assert.equal(calls.at(-1).body['Purchase price (numeric INR)'], '2500000');
+  partialFailure = true;
+  assert.equal((await request()).statusCode, 502, 'One recipient alone is not sufficient.');
+  partialFailure = false;
   activation = true;
   assert.equal((await request()).statusCode, 502, 'Provider activation does not count as delivered.');
   activation = false;
@@ -71,6 +85,10 @@ test('validated proposals email the acquisition desk privately; failures never r
   assert.equal(failure.statusCode, 502);
   assert.equal(failure.body.ok, false);
   assert.equal(failure.body.referenceId, undefined);
+  const beforeMissing = calls.length;
+  delete process.env.RELIV_HEALTHCARE_PARTNERS_EMAIL;
+  assert.equal((await request()).statusCode, 502, 'Missing private recipient configuration must fail closed.');
+  assert.equal(calls.length, beforeMissing);
 });
 
 test('standalone route bypasses inbox mode and is excluded from service-worker caching', async () => {
@@ -99,9 +117,11 @@ test('standalone route bypasses inbox mode and is excluded from service-worker c
 
 test('client retains failed proposals and acknowledges successful dispatch with a reference', async () => {
   const html = fs.readFileSync(path.join(root,'healthcare-partners.html'),'utf8');
-  for (const key of ['name','designation','organisation','email','ownership','price','unit','notes','consent']) assert.ok(html.includes('name="' + key + '"'));
+  for (const key of ['name','designation','organisation','email','ownership','price','unit','notes','consent','urgency','timeline','paymentStructure','fundingReadiness','founderRole','governance','transitionSupport','founderEngagement','strategicDirection','nextStep','contactMethod']) assert.ok(html.includes('name="' + key + '"'));
   assert.match(html, /min="90" max="100"/);
   assert.match(html, /name="robots" content="noindex, nofollow"/);
+  assert.doesNotMatch(html, /mailto:|@gmail\.com/i, 'Recipient addresses must not appear in form markup.');
+  assert.doesNotMatch(fs.readFileSync(path.join(root,'healthcare-partners.js'),'utf8'), /@gmail\.com/i);
   const ids = {};
   function element(id) {
     if (!ids[id]) ids[id] = {
@@ -115,6 +135,7 @@ test('client retains failed proposals and acknowledges successful dispatch with 
   element('hp-unit').value = 'lakh';
   element('hp-ownership').value = '98';
   element('hp-consent').checked = true;
+  element('hp-founder-role').value = proposal.founderRole;
   element('hp-success').hidden = true;
   let accepted = false;
   const payloads = [];
@@ -128,6 +149,20 @@ test('client retains failed proposals and acknowledges successful dispatch with 
   });
   assert.equal(element('hp-submit').disabled, false);
   assert.match(element('hp-preview').textContent, /25,00,000 for 98% ownership/);
+  element('hp-founder-role').value = 'Fully independent management; no ongoing founder role';
+  element('hp-founder-role').handlers.change();
+  assert.equal(element('hp-governance').value, 'Acquirer retains final decision-making authority');
+  assert.equal(element('hp-engagement').value, 'Not applicable — independent management');
+  assert.equal(element('hp-governance').disabled, true);
+  assert.equal(element('hp-founder-note').hidden, false);
+  element('hp-founder-role').value = proposal.founderRole;
+  element('hp-founder-role').handlers.change();
+  assert.equal(element('hp-governance').disabled, false);
+  assert.equal(element('hp-engagement').value, '');
+  element('hp-contact').value = 'Phone / WhatsApp';
+  element('hp-contact').handlers.change();
+  assert.equal(element('hp-phone').required, true);
+  assert.match(element('hp-phone-label').textContent, /\*/);
   const submit = element('hp-form').handlers.submit;
   await submit({ preventDefault() {} });
   assert.equal(element('hp-status').hidden, false);

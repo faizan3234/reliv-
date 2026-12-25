@@ -13,6 +13,14 @@
   const ownership = document.getElementById('hp-ownership');
   const factors = { rupee: 1, lakh: 100000, crore: 10000000 };
   const format = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+  const founderRole = document.getElementById('hp-founder-role');
+  const governance = document.getElementById('hp-governance');
+  const engagement = document.getElementById('hp-engagement');
+  const contactMethod = document.getElementById('hp-contact');
+  const phone = document.getElementById('hp-phone');
+  const phoneLabel = document.getElementById('hp-phone-label');
+  const founderNote = document.getElementById('hp-founder-note');
+  const independentRoles = new Set(['Time-limited handover, then independent management', 'Fully independent management; no ongoing founder role']);
   const initialLabel = submit.innerHTML;
   let submitting = false;
   let complete = false;
@@ -32,6 +40,27 @@
     field.addEventListener('input', updatePreview);
     field.addEventListener('change', updatePreview);
   }
+  function updateFounderFields() {
+    const independent = independentRoles.has(founderRole.value);
+    if (independent) {
+      governance.value = 'Acquirer retains final decision-making authority';
+      engagement.value = 'Not applicable — independent management';
+    } else if (governance.disabled || engagement.disabled) {
+      governance.value = '';
+      engagement.value = '';
+    }
+    governance.disabled = independent;
+    engagement.disabled = independent;
+    founderNote.hidden = !independent;
+  }
+  function updateContact() {
+    phone.required = contactMethod.value === 'Phone / WhatsApp';
+    phoneLabel.textContent = 'Phone / WhatsApp' + (phone.required ? ' *' : '');
+  }
+  founderRole.addEventListener('change', updateFounderFields);
+  contactMethod.addEventListener('change', updateContact);
+  updateFounderFields();
+  updateContact();
   updatePreview();
   submit.disabled = false;
 
@@ -42,6 +71,11 @@
     status.textContent = '';
     const data = Object.fromEntries(new FormData(form));
     data.consent = document.getElementById('hp-consent').checked;
+    // Include consistent independent-management values even when their selects are disabled.
+    if (independentRoles.has(founderRole.value)) {
+      data.governance = governance.value;
+      data.founderEngagement = engagement.value;
+    }
     submitting = true;
     submit.disabled = true;
     submit.textContent = 'Submitting proposal…';
@@ -67,7 +101,7 @@
       success.focus();
     } catch (error) {
       status.textContent = error.name === 'TimeoutError' || error.name === 'AbortError'
-        ? 'The submission timed out and delivery could not be confirmed. Please contact Reliv or try again.'
+        ? 'The submission timed out and delivery could not be confirmed. Please try again or contact the person who shared this form.'
         : error.message || 'We could not submit your proposal. Please check your connection and retry.';
       status.hidden = false;
     } finally {

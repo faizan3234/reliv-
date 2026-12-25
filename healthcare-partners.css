@@ -68,3 +68,14 @@ button,input,select,textarea{font:inherit}
 @media(max-width:900px){.hp-main{grid-template-columns:1fr;gap:24px;max-width:710px}.hp-intro{padding-top:0}.hp-intro h1{max-width:20ch}.hp-lead{max-width:none;margin:14px 0 19px}.hp-key-facts{margin-bottom:0}.hp-next{margin-top:18px}.hp-card{padding:25px}}
 @media(max-width:520px){.hp-main{padding:26px 16px 40px}.hp-header-inner{padding:15px 16px}.hp-header-label{font-size:11px}.hp-card{padding:18px;border-radius:15px}.hp-fields{grid-template-columns:1fr;gap:13px}.hp-intro h1{font-size:43px}.hp-lead{font-size:15px}.hp-fact{padding:11px 0}.hp-field input,.hp-field select,.hp-field textarea{font-size:16px}.hp-fact strong{font-size:14px}.hp-next p{font-size:13px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Clear section hierarchy for a longer acquisition questionnaire. */
+.hp-section-note{margin:0 0 15px;padding:0;color:var(--hp-muted);font-size:13px;line-height:1.55}
+.hp-card fieldset+fieldset{margin-top:29px}
+.hp-card legend{font-size:16px;letter-spacing:-.02em}
+.hp-field label{line-height:1.45}
+.hp-field select{padding-right:28px;text-overflow:ellipsis}
+.hp-field select:focus{text-overflow:clip}
+@media(min-width:901px) and (min-height:780px){.hp-intro{position:sticky;top:28px}}
+
+.hp-field select:disabled{background:#f2f0ed;color:#544f49;opacity:1;cursor:not-allowed}
