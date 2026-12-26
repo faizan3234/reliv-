@@ -29,10 +29,12 @@ test('validated proposals email the acquisition desk privately; failures never r
   let success = true;
   let fallbackSuccess = true;
   let activation = false;
-  let partialFailure = false;
+  let primaryFailure = false;
+  let transportFailure = false;
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     calls.push({ url, body: JSON.parse(options.body) });
-    return url.includes('resend.com') ? { ok: success } : { ok: true, json: async () => ({ success: fallbackSuccess && !(partialFailure && String(url).includes('acquisitions%40example.com')) ? 'true' : 'false', message: activation ? 'Please activate your form' : 'Submitted' }) };
+    if (transportFailure) throw new Error('Network error');
+    return url.includes('resend.com') ? { ok: success, status: success ? 200 : 400 } : { ok: true, status: 200, json: async () => ({ success: fallbackSuccess && !(primaryFailure && String(url).includes('founder@example.com')) ? 'true' : 'false', message: activation ? 'Please activate your form' : 'Submitted' }) };
   });
 
   const accepted = await request();
@@ -97,14 +99,25 @@ test('validated proposals email the acquisition desk privately; failures never r
   assert.equal((await request(proposal, 'GET')).statusCode, 405);
   assert.equal((await request(proposal, 'POST', { 'content-type': 'text/plain' })).statusCode, 400);
   assert.equal(calls.length, priorCalls, 'Invalid proposals must not send any email.');
+  const fieldError = await request({ ...proposal, name: '' });
+  assert.equal(fieldError.body.field, 'name');
+  assert.equal((await request({ ...proposal, email: 'wrong' })).body.field, 'email');
 
   success = false;
   const fallback = await request();
   assert.equal(fallback.statusCode, 200);
   assert.equal(calls.at(-1).body['Purchase price (numeric INR)'], '2500000');
-  partialFailure = true;
-  assert.equal((await request()).statusCode, 502, 'One recipient alone is not sufficient.');
-  partialFailure = false;
+  assert.equal(calls.at(-1).body._cc, 'acquisitions@example.com');
+  assert.equal(calls.at(-1).body.email, proposal.email);
+  primaryFailure = true;
+  assert.equal((await request()).statusCode, 200, 'The alternate destination may accept with the first address copied.');
+  assert.equal(calls.at(-1).body._cc, 'founder@example.com');
+  primaryFailure = false;
+  transportFailure = true;
+  const beforeTransport = calls.length;
+  assert.equal((await request()).statusCode, 502, 'Unconfirmed transport must not cause duplicate sends.');
+  assert.equal(calls.length, beforeTransport + 1);
+  transportFailure = false;
   activation = true;
   assert.equal((await request()).statusCode, 502, 'Provider activation does not count as delivered.');
   activation = false;
@@ -149,6 +162,9 @@ test('client retains failed proposals and acknowledges successful dispatch with 
   assert.match(html, /min="90" max="100"/);
   assert.doesNotMatch(html, /value="rupee"|Rupees \(₹\)/);
   assert.match(html, /Minimum ₹1 lakh/);
+  assert.match(html, /class="hp-required"/);
+  assert.match(html, /id="hp-validation-summary"/);
+  assert.match(html, /id="hp-save-copy"/);
   for (const option of ['As soon as practicable (expedited closing)', 'By the end of this week', 'Immediately (same day as acceptance)', 'By the end of the week of acceptance', 'Within 30 days']) assert.ok(html.includes('<option>' + option + '</option>'));
   assert.match(html, /name="robots" content="noindex, nofollow"/);
   assert.doesNotMatch(html, /mailto:|@gmail\.com/i, 'Recipient addresses must not appear in form markup.');
@@ -156,12 +172,21 @@ test('client retains failed proposals and acknowledges successful dispatch with 
   const ids = {};
   function element(id) {
     if (!ids[id]) ids[id] = {
-      value: '', hidden: false, disabled: true, innerHTML: 'Submit acquisition proposal', textContent: '', checked: false, validity: { valid: true },
-      handlers: {}, setCustomValidity(message) { this.validationMessage = message; this.validity.valid = !message; }, addEventListener(name, listener) { this.handlers[name] = listener; }, setAttribute() {}, removeAttribute() {},
-      reportValidity() { return true; }, reset() { this.resetCalled = true; }, focus() { this.focused = true; }
+      id, name: '', value: '', hidden: false, disabled: false, innerHTML: 'Submit acquisition proposal', textContent: '', checked: false, validity: { valid: true }, children: [], attributes: {},
+      get willValidate() { return !this.disabled && Boolean(this.name); },
+      handlers: {}, setCustomValidity(message) { this.validationMessage = message; this.validity.valid = !message; }, addEventListener(name, listener) { this.handlers[name] = listener; },
+      setAttribute(key, value) { this.attributes[key] = value; }, getAttribute(key) { return this.attributes[key] || null; }, removeAttribute(key) { delete this.attributes[key]; },
+      append(...children) { this.children.push(...children); }, replaceChildren() { this.children = []; }, closest() { return this; }, insertAdjacentElement(_, node) { this.append(node); },
+      remove() {}, scrollIntoView() {}, reset() { this.resetCalled = true; }, focus() { this.focused = true; }
     };
     return ids[id];
   }
+  const controls = [['hp-name', 'name'], ['hp-price','price'], ['hp-unit','unit'], ['hp-ownership','ownership'], ['hp-phone','phone'], ['hp-founder-role','founderRole'], ['hp-governance','governance'], ['hp-engagement','founderEngagement'], ['hp-founder-commitment','founderCommitment'], ['hp-settlement','settlementTimeline'], ['hp-initial-payment','initialPaymentPercent'], ['hp-consent','consent']].map(([id,name]) => { const el = element(id); el.name = name; el.labels = [{ textContent: name }]; return el; });
+  element('hp-form').elements = controls;
+  element('hp-name').required = true;
+  element('hp-name').value = proposal.name;
+  element('hp-phone').value = proposal.phone;
+  element('hp-consent').type = 'checkbox';
   element('hp-price').value = '25';
   element('hp-unit').value = 'lakh';
   element('hp-ownership').value = '98';
@@ -172,7 +197,7 @@ test('client retains failed proposals and acknowledges successful dispatch with 
   let accepted = false;
   const payloads = [];
   vm.runInNewContext(fs.readFileSync(path.join(root,'healthcare-partners.js'),'utf8'), {
-    document: { getElementById: element }, Intl, AbortSignal,
+    document: { getElementById: id => id.endsWith('-error') ? ids[id] || null : element(id), createElement: tag => ({ tag, children: [], append(...nodes) { this.children.push(...nodes); }, addEventListener() {}, remove() {} }) }, Intl, AbortSignal,
     FormData: class { [Symbol.iterator]() { return Object.entries(proposal)[Symbol.iterator](); } },
     fetch: async (url, options) => {
       payloads.push([url, JSON.parse(options.body)]);
@@ -222,11 +247,24 @@ test('client retains failed proposals and acknowledges successful dispatch with 
   element('hp-contact').value = 'Phone / WhatsApp';
   element('hp-contact').handlers.change();
   assert.equal(element('hp-phone').required, true);
-  assert.match(element('hp-phone-label').textContent, /\*/);
+  assert.equal(element('hp-phone-required').hidden, false);
   const submit = element('hp-form').handlers.submit;
+  element('hp-name').value = '';
+  element('hp-phone').value = '';
+  await submit({ preventDefault() {} });
+  assert.equal(payloads.length, 0);
+  assert.equal(element('hp-name').attributes['aria-invalid'], 'true');
+  assert.equal(element('hp-phone').attributes['aria-invalid'], 'true');
+  assert.equal(element('hp-validation-summary').hidden, false);
+  assert.equal(element('hp-validation-summary').children[0].textContent, 'Please complete or correct 2 fields:');
+  assert.equal(element('hp-name').focused, true);
+  element('hp-name').value = proposal.name;
+  element('hp-phone').value = proposal.phone;
   await submit({ preventDefault() {} });
   assert.equal(element('hp-status').hidden, false);
   assert.equal(element('hp-status').textContent, 'Delivery unavailable');
+  assert.equal(element('hp-save-copy').hidden, false);
+  assert.equal(element('hp-validation-summary').hidden, true);
   assert.equal(element('hp-form').resetCalled, undefined);
   assert.equal(element('hp-submit').disabled, false);
   accepted = true;
