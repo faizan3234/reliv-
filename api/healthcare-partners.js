@@ -198,16 +198,20 @@ async function dispatch({ to, subject, fields, replyTo }) {
   // Send one submission to the recognised FormSubmit destination and CC the other
   // private recipient. This avoids requiring two independent form activations.
   // The alternate destination is tried only after a clear negative acknowledgement.
-  const origin = process.env.RELIV_SITE_ORIGIN || 'https://relivkiosk.vercel.app';
+  const origin = (process.env.RELIV_SITE_ORIGIN || 'https://relivkiosk.vercel.app').replace(/\/+$/, '');
   for (let slot = 0; slot < to.length; slot++) {
     const address = to[slot];
     const cc = to.filter((_, i) => i !== slot).join(',');
     let sent;
     try {
+      // Match the previously activated commercial enquiry form's multipart submission
+      // and cross-origin referrer (the site origin rather than an individual route).
+      const relayData = new FormData();
+      for (const [key, value] of Object.entries({ _captcha: 'false', _template: 'table', _subject: subject, _replyto: replyTo, _cc: cc, email: replyTo, ...fields })) relayData.append(key, String(value));
       sent = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(address).replace(/%40/gi, '@'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json', Origin: origin, Referer: origin + '/healthcare-partners' },
-        body: JSON.stringify({ _captcha: 'false', _template: 'table', _subject: subject, _replyto: replyTo, _cc: cc, email: replyTo, ...fields }),
+        headers: { Accept: 'application/json', Origin: origin, Referer: origin + '/' },
+        body: relayData,
         signal: AbortSignal.timeout(8000)
       });
     } catch {
