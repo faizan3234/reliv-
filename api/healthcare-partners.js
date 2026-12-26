@@ -53,27 +53,32 @@ async function parseBody(req) {
   if (Buffer.byteLength(raw) > MAX_BODY_BYTES) throw new Error('Proposal is too long.');
   return JSON.parse(raw);
 }
+function invalidField(key, message) {
+  const error = new Error(message);
+  error.field = key;
+  throw error;
+}
 function field(body, key, label, max, required = false) {
   const raw = body[key];
   if (raw == null && !required) return '';
-  if (typeof raw !== 'string') throw new Error(label + ' is invalid.');
+  if (typeof raw !== 'string') invalidField(key, label + ' is invalid.');
   const value = raw.trim();
-  if (required && !value) throw new Error(label + ' is required.');
-  if (value.length > max) throw new Error(label + ' is too long.');
+  if (required && !value) invalidField(key, label + ' is required.');
+  if (value.length > max) invalidField(key, label + ' is too long.');
   return value;
 }
 function parsePrice(price, unit) {
   if (typeof unit !== 'string' || !Object.hasOwn(UNITS, unit) || !['string', 'number'].includes(typeof price) || !/^(?:\d{1,12}(?:\.\d{1,7})?|\.\d{1,7})$/.test(String(price))) {
-    throw new Error('Enter a valid acquisition offer in lakhs or crores.');
+    invalidField('price', 'Enter a valid acquisition offer in lakhs or crores.');
   }
   const [whole, fraction = ''] = String(price).split('.');
   const scale = 10n ** BigInt(fraction.length);
   const scaled = (BigInt(whole || '0') * scale + BigInt(fraction || '0')) * UNITS[unit];
   if (scaled % scale !== 0n || scaled / scale > BigInt(Number.MAX_SAFE_INTEGER)) {
-    throw new Error('Enter an offer that converts to a valid whole-number amount.');
+    invalidField('price', 'Enter an offer that converts to a valid whole-number amount.');
   }
   const amount = scaled / scale;
-  if (amount < MIN_OFFER) throw new Error('The minimum acquisition offer is ₹1 lakh.');
+  if (amount < MIN_OFFER) invalidField('price', 'The minimum acquisition offer is ₹1 lakh.');
   return Number(amount);
 }
 function validate(body) {
@@ -101,39 +106,39 @@ function validate(body) {
   const nextStep = field(body, 'nextStep', 'Preferred next step', 120);
   const contactMethod = field(body, 'contactMethod', 'Contact method', 80);
   const notes = field(body, 'notes', 'Notes', 2000);
-  if (!EMAIL_RE.test(email)) throw new Error('Enter a valid email address.');
-  if (phone && (!/^[+\d\s().-]+$/.test(phone) || phone.replace(/\D/g, '').length < 7 || phone.replace(/\D/g, '').length > 15)) throw new Error('Enter a valid phone number, including your country code if applicable.');
-  if (!BUYER_TYPES.has(buyerType)) throw new Error('Select a valid buyer type.');
-  for (const [value, allowed, label] of [
-    [timeline, TIMELINES, 'target closing timeline'], [urgency, URGENCY, 'discussion urgency'],
-    [paymentStructure, PAYMENTS, 'payment structure'], [paymentTimeline, PAYMENT_TIMELINES, 'payment timing'], [fundingReadiness, READINESS, 'funding / approval status'],
-    [founderRole, FOUNDER_ROLES, 'founder role'], [governance, GOVERNANCE, 'decision-making arrangement'],
-    [transitionSupport, SUPPORT, 'handover period'], [founderEngagement, ENGAGEMENT, 'ongoing founder engagement'], [founderCommitment, FOUNDER_COMMITMENTS, 'founder time commitment'],
-    [strategicDirection, STRATEGIC_DIRECTIONS, 'strategic direction'], [nextStep, NEXT_STEPS, 'next step'],
-    [contactMethod, CONTACT_METHODS, 'contact method']
-  ]) if (!allowed.has(value)) throw new Error('Select a valid ' + label + '.');
+  if (!EMAIL_RE.test(email)) invalidField('email', 'Enter a valid email address.');
+  if (phone && (!/^[+\d\s().-]+$/.test(phone) || phone.replace(/\D/g, '').length < 7 || phone.replace(/\D/g, '').length > 15)) invalidField('phone', 'Enter a valid phone number, including your country code if applicable.');
+  if (!BUYER_TYPES.has(buyerType)) invalidField('buyerType', 'Select a valid buyer type.');
+  for (const [value, allowed, label, key] of [
+    [timeline, TIMELINES, 'target closing timeline', 'timeline'], [urgency, URGENCY, 'discussion urgency', 'urgency'],
+    [paymentStructure, PAYMENTS, 'payment structure', 'paymentStructure'], [paymentTimeline, PAYMENT_TIMELINES, 'payment timing', 'paymentTimeline'], [fundingReadiness, READINESS, 'funding / approval status', 'fundingReadiness'],
+    [founderRole, FOUNDER_ROLES, 'founder role', 'founderRole'], [governance, GOVERNANCE, 'decision-making arrangement', 'governance'],
+    [transitionSupport, SUPPORT, 'handover period', 'transitionSupport'], [founderEngagement, ENGAGEMENT, 'ongoing founder engagement', 'founderEngagement'], [founderCommitment, FOUNDER_COMMITMENTS, 'founder time commitment', 'founderCommitment'],
+    [strategicDirection, STRATEGIC_DIRECTIONS, 'strategic direction', 'strategicDirection'], [nextStep, NEXT_STEPS, 'next step', 'nextStep'],
+    [contactMethod, CONTACT_METHODS, 'contact method', 'contactMethod']
+  ]) if (!allowed.has(value)) invalidField(key, 'Select a valid ' + label + '.');
   if (STAGED_PAYMENTS.has(paymentStructure)) {
-    if (!SETTLEMENT_TIMELINES.has(settlementTimeline)) throw new Error('Select the intended full settlement timeline for the staged purchase price.');
-    if (initialPaymentPercent && (!/^\d{1,2}(?:\.\d)?$/.test(initialPaymentPercent) || Number(initialPaymentPercent) < 0.1 || Number(initialPaymentPercent) > 99.9)) throw new Error('The initial payment proportion must be between 0.1% and 99.9%.');
+    if (!SETTLEMENT_TIMELINES.has(settlementTimeline)) invalidField('settlementTimeline', 'Select the intended full settlement timeline for the staged purchase price.');
+    if (initialPaymentPercent && (!/^\d{1,2}(?:\.\d)?$/.test(initialPaymentPercent) || Number(initialPaymentPercent) < 0.1 || Number(initialPaymentPercent) > 99.9)) invalidField('initialPaymentPercent', 'The initial payment proportion must be between 0.1% and 99.9%.');
   } else if (settlementTimeline || initialPaymentPercent) {
-    throw new Error('Initial payment details and full settlement timeline apply only to staged or deferred payment structures.');
+    invalidField('paymentStructure', 'Initial payment details and full settlement timeline apply only to staged or deferred payment structures.');
   }
-  if (contactMethod === 'Phone / WhatsApp' && !phone) throw new Error('Provide a phone number for your preferred contact method.');
+  if (contactMethod === 'Phone / WhatsApp' && !phone) invalidField('phone', 'Provide a phone number for your preferred contact method.');
   if (INDEPENDENT_ROLES.has(founderRole)) {
-    if (governance && governance !== 'Acquirer retains final decision-making authority') throw new Error('Independent management requires the acquirer to retain final decision-making authority.');
-    if (founderEngagement && founderEngagement !== 'Not applicable — independent management') throw new Error('Independent management cannot include an ongoing founder role.');
+    if (governance && governance !== 'Acquirer retains final decision-making authority') invalidField('governance', 'Independent management requires the acquirer to retain final decision-making authority.');
+    if (founderEngagement && founderEngagement !== 'Not applicable — independent management') invalidField('founderEngagement', 'Independent management cannot include an ongoing founder role.');
     governance = 'Acquirer retains final decision-making authority';
-    if (founderCommitment && founderCommitment !== 'No ongoing commitment') throw new Error('Independent management cannot include an ongoing founder time commitment.');
+    if (founderCommitment && founderCommitment !== 'No ongoing commitment') invalidField('founderCommitment', 'Independent management cannot include an ongoing founder time commitment.');
     founderEngagement = 'Not applicable — independent management';
     founderCommitment = 'No ongoing commitment';
   } else if (founderRole !== 'Open to discussion' && founderEngagement === 'Not applicable — independent management') {
-    throw new Error('Please select an ongoing founder engagement consistent with the preferred founder role, or leave it unspecified.');
+    invalidField('founderEngagement', 'Please select an ongoing founder engagement consistent with the preferred founder role, or leave it unspecified.');
   }
-  if (!INDEPENDENT_ROLES.has(founderRole) && founderRole !== 'Open to discussion' && founderCommitment === 'No ongoing commitment') throw new Error('Select a founder time commitment consistent with the preferred ongoing founder role, or leave it unspecified.');
-  if (!['string', 'number'].includes(typeof body.ownership) || !/^(?:\d{2,3})(?:\.\d)?$/.test(String(body.ownership)) || Number(body.ownership) < 90 || Number(body.ownership) > 100) throw new Error('Proposed ownership must be between 90% and 100% (up to one decimal place).');
+  if (!INDEPENDENT_ROLES.has(founderRole) && founderRole !== 'Open to discussion' && founderCommitment === 'No ongoing commitment') invalidField('founderCommitment', 'Select a founder time commitment consistent with the preferred ongoing founder role, or leave it unspecified.');
+  if (!['string', 'number'].includes(typeof body.ownership) || !/^(?:\d{2,3})(?:\.\d)?$/.test(String(body.ownership)) || Number(body.ownership) < 90 || Number(body.ownership) > 100) invalidField('ownership', 'Proposed ownership must be between 90% and 100% (up to one decimal place).');
   const ownership = Number(body.ownership);
   const amount = parsePrice(body.price, body.unit);
-  if (body.consent !== true) throw new Error('Please confirm your details and permission to contact you.');
+  if (body.consent !== true) invalidField('consent', 'Please confirm your details and permission to contact you.');
   return { name, designation, organisation, email, phone, buyerType, location, timeline, urgency, paymentStructure, paymentTimeline, settlementTimeline, initialPaymentPercent, fundingReadiness, founderRole, governance, transitionSupport, founderEngagement, founderCommitment, strategicDirection, nextStep, contactMethod, notes, ownership, amount };
 }
 
@@ -162,29 +167,73 @@ async function dispatch({ to, subject, fields, replyTo }) {
     '<div style="padding:0 20px 16px">' + sections.map(([heading, keys]) => '<h2 style="font-size:16px;border-bottom:2px solid #bc3a0e;margin:24px 0 5px;padding-bottom:8px">' + escapeHtml(heading) + '</h2><table style="border-collapse:collapse;width:100%;table-layout:fixed">' +
       keys.map(key => '<tr><th style="width:39%;text-align:left;vertical-align:top;padding:9px 7px;border-bottom:1px solid #e3d9cf;font-size:13px;color:#5d554e;overflow-wrap:anywhere">' + escapeHtml(key) + '</th><td style="padding:9px 7px;border-bottom:1px solid #e3d9cf;white-space:pre-wrap;font-size:14px;overflow-wrap:anywhere">' + escapeHtml(fields[key]) + '</td></tr>').join('') +
     '</table>').join('') + '<p style="font-size:12px;color:#675f58;margin-top:24px">This is an indicative acquisition proposal submitted via the healthcare partners form. It is not an accepted or binding transaction.</p></div></div>';
+  const reference = fields['Reference ID'];
+  // Provider acknowledgements and failure categories only: never log private addresses,
+  // proposal data, response bodies, credentials, or user-supplied free text.
+  function log(provider, outcome, status, slot) {
+    const detail = { reference, provider, outcome, status, ...(slot === undefined ? {} : { recipientSlot: slot }) };
+    if (outcome === 'accepted') console.info('[healthcare-partners] mail', detail);
+    else console.warn('[healthcare-partners] mail', detail);
+  }
   if (process.env.RESEND_API_KEY) {
-    const sent = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: process.env.RESEND_FROM_EMAIL || 'Reliv Acquisition Desk <onboarding@resend.dev>', to, reply_to: replyTo, subject, text, html }),
-      signal: AbortSignal.timeout(8000)
-    });
-    if (sent.ok) return true;
+    try {
+      const sent = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: process.env.RESEND_FROM_EMAIL || 'Reliv Acquisition Desk <onboarding@resend.dev>', to, reply_to: replyTo, subject, text, html }),
+        signal: AbortSignal.timeout(8000)
+      });
+      if (sent.ok) {
+        log('resend', 'accepted', sent.status);
+        return true;
+      }
+      log('resend', 'rejected', sent.status);
+    } catch {
+      // An interrupted request may have reached the provider; avoid duplicate mail.
+      log('resend', 'unconfirmed_transport', null);
+      return false;
+    }
   }
 
-  // Match the existing acquisition mail workflow and only acknowledge a positive provider response.
-  const origin = process.env.RELIV_SITE_ORIGIN || 'https://relivkiosk.vercel.app';
-  const results = await Promise.allSettled(to.map(async address => {
-    const sent = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(address), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json', Origin: origin, Referer: origin + '/healthcare-partners' },
-      body: JSON.stringify({ _captcha: 'false', _template: 'table', _subject: subject, _replyto: replyTo, ...fields }),
-      signal: AbortSignal.timeout(8000)
-    });
+  // Send one submission to the recognised FormSubmit destination and CC the other
+  // private recipient. This avoids requiring two independent form activations.
+  // The alternate destination is tried only after a clear negative acknowledgement.
+  const origin = (process.env.RELIV_SITE_ORIGIN || 'https://relivkiosk.vercel.app').replace(/\/+$/, '');
+  for (let slot = 0; slot < to.length; slot++) {
+    const address = to[slot];
+    const cc = to.filter((_, i) => i !== slot).join(',');
+    let sent;
+    try {
+      // Match the previously activated commercial enquiry form's multipart submission
+      // and cross-origin referrer (the site origin rather than an individual route).
+      const relayData = new FormData();
+      for (const [key, value] of Object.entries({ _captcha: 'false', _template: 'table', _subject: subject, _replyto: replyTo, _cc: cc, email: replyTo, ...fields })) relayData.append(key, String(value));
+      sent = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(address).replace(/%40/gi, '@'), {
+        method: 'POST',
+        headers: { Accept: 'application/json', Origin: origin, Referer: origin + '/' },
+        body: relayData,
+        signal: AbortSignal.timeout(8000)
+      });
+    } catch {
+      log('formsubmit', 'unconfirmed_transport', null, slot);
+      return false;
+    }
     const result = await sent.json().catch(() => null);
-    return sent.ok && (result?.success === true || result?.success === 'true') && !/activat|confirm your email/i.test(String(result?.message || ''));
-  }));
-  return results.length === to.length && results.every(result => result.status === 'fulfilled' && result.value === true);
+    const message = String(result?.message || '');
+    const needsActivation = /activat|confirm (?:your|the) (?:email|form)|verif(?:y|ication) (?:your|the) (?:email|form)/i.test(message);
+    const blocked = /captcha|spam|blocked|not allowed/i.test(message);
+    const accepted = sent.ok && (result?.success === true || result?.success === 'true') && !needsActivation && !blocked;
+    if (accepted) {
+      log('formsubmit', 'accepted', sent.status, slot);
+      return true;
+    }
+    const outcome = needsActivation ? 'activation_required' : blocked ? 'relay_rejected' : result ? 'negative_acknowledgement' : 'non_json_response';
+    log('formsubmit', outcome, sent.status, slot);
+    // A relay outage, rate limit or ambiguous response is not a reason to
+    // submit the same confidential proposal again automatically.
+    if (blocked || (!needsActivation && (!result || sent.status === 429 || sent.status >= 500))) return false;
+  }
+  return false;
 }
 
 module.exports = async function handler(req, res) {
@@ -201,7 +250,7 @@ module.exports = async function handler(req, res) {
     if (typeof body?.fax === 'string' && body.fax.trim()) return json(res, 400, { ok: false, error: 'Invalid submission.' });
     proposal = validate(body);
   } catch (err) {
-    return json(res, 400, { ok: false, error: err instanceof SyntaxError ? 'Invalid request payload.' : err.message });
+    return json(res, 400, { ok: false, error: err instanceof SyntaxError ? 'Invalid request payload.' : err.message, ...(err.field ? { field: err.field } : {}) });
   }
   const referenceId = 'RHP-' + crypto.randomBytes(6).toString('hex').toUpperCase();
   const amount = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(proposal.amount);
@@ -243,9 +292,10 @@ module.exports = async function handler(req, res) {
       to: recipients(), subject: '[Reliv Healthcare Acquisition] ' + amount + ' for ' + proposal.ownership + '% · ' + referenceId,
       fields, replyTo: proposal.email
     });
-    if (!delivered) return json(res, 502, { ok: false, error: 'We could not confirm delivery. Please try again or contact the person who shared this form.' });
+    if (!delivered) return json(res, 502, { ok: false, error: 'The email service did not confirm your submission. Your answers are still here. Save a copy or try again later.' });
     return json(res, 200, { ok: true, referenceId });
   } catch {
-    return json(res, 502, { ok: false, error: 'We could not confirm delivery. Please try again or contact the person who shared this form.' });
+    console.error('[healthcare-partners] mail configuration or dispatch error', { reference: referenceId });
+    return json(res, 502, { ok: false, error: 'The email service is temporarily unavailable. Your answers are still here. Save a copy or try again later.' });
   }
 };

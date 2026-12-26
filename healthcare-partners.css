@@ -79,3 +79,15 @@ button,input,select,textarea{font:inherit}
 @media(min-width:901px) and (min-height:780px){.hp-intro{position:sticky;top:28px}}
 
 .hp-field select:disabled{background:#f2f0ed;color:#544f49;opacity:1;cursor:not-allowed}
+
+/* Required indicators are always visible; error text is not conveyed by colour alone. */
+.hp-required{color:#b42318;font-weight:800;margin-left:2px}
+.hp-field [aria-invalid="true"]{border:1.5px solid #b42318;background:#fff6f5}
+.hp-consent input[aria-invalid="true"]{outline:2px solid #b42318;outline-offset:2px}
+.hp-field-error{font-size:12px;line-height:1.45;color:#a61b1b;font-weight:650;margin:2px 0 0}
+.hp-validation-summary{padding:14px 16px;margin:16px 0;border:1px solid #d9978d;border-radius:9px;background:#fff3f1;color:#912018;font-size:13px}
+.hp-validation-summary strong{display:block;font-size:14px}
+.hp-validation-summary ul{margin:7px 0 0;padding-left:19px}
+.hp-validation-summary a{color:#912018;text-decoration:underline;text-underline-offset:2px}
+.hp-field input,.hp-field select,.hp-field textarea,.hp-consent input{scroll-margin-top:24px}
+.hp-save-copy{appearance:none;background:white;border:1px solid var(--hp-line);border-radius:9px;color:var(--hp-accent);font-weight:650;padding:10px 14px;margin-top:10px;cursor:pointer;width:100%}

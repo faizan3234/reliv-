@@ -18,7 +18,9 @@
   const engagement = document.getElementById('hp-engagement');
   const contactMethod = document.getElementById('hp-contact');
   const phone = document.getElementById('hp-phone');
-  const phoneLabel = document.getElementById('hp-phone-label');
+  const phoneRequired = document.getElementById('hp-phone-required');
+  const summary = document.getElementById('hp-validation-summary');
+  const saveCopy = document.getElementById('hp-save-copy');
   const founderNote = document.getElementById('hp-founder-note');
   const founderCommitment = document.getElementById('hp-founder-commitment');
   const paymentStructure = document.getElementById('hp-payment');
@@ -32,6 +34,9 @@
   const initialLabel = submit.innerHTML;
   let submitting = false;
   let complete = false;
+  let attempted = false;
+  let serverFieldError = null;
+  form.noValidate = true;
 
   function updatePreview() {
     price.min = unit.value === 'crore' ? '0.01' : '1';
@@ -99,7 +104,7 @@
   }
   function updateContact() {
     phone.required = contactMethod.value === 'Phone / WhatsApp';
-    phoneLabel.textContent = 'Phone / WhatsApp' + (phone.required ? ' *' : '');
+    phoneRequired.hidden = !phone.required;
   }
   founderRole.addEventListener('change', updateFounderFields);
   paymentStructure.addEventListener('change', updatePaymentFields);
@@ -110,11 +115,119 @@
   updatePreview();
   submit.disabled = false;
 
+
+  function fieldLabel(control) {
+    if (control.name === 'consent') return 'Contact consent';
+    return (control.labels?.[0]?.textContent || control.name).replace(/\s*\*\s*$/, '').trim();
+  }
+  function validateControls() {
+    updatePreview();
+    const controls = Array.from(form.elements).filter(control => control.willValidate && control.name && control.name !== 'fax');
+    for (const control of controls) {
+      if (control === price) continue; // The purchase price has its own exact INR calculation.
+      control.setCustomValidity('');
+      if (control.required && control.type !== 'checkbox' && !control.value.trim()) {
+        control.setCustomValidity('This field is required.');
+      }
+      if (control.name === 'email' && control.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(control.value.trim())) {
+        control.setCustomValidity('Enter a valid email address.');
+      }
+      if (control === phone && phone.value.trim() && (!/^[+\d\s().-]+$/.test(phone.value.trim()) || phone.value.replace(/\D/g, '').length < 7 || phone.value.replace(/\D/g, '').length > 15)) {
+        control.setCustomValidity('Enter a valid phone number, including the country code if applicable.');
+      }
+    }
+    if (!independentRoles.has(founderRole.value) && founderRole.value && founderRole.value !== 'Open to discussion') {
+      if (engagement.value === 'Not applicable — independent management') engagement.setCustomValidity('Choose an ongoing founder engagement consistent with the preferred founder role, or leave this optional answer blank.');
+      if (founderCommitment.value === 'No ongoing commitment') founderCommitment.setCustomValidity('Choose a time commitment consistent with the preferred founder role, or leave this optional answer blank.');
+    }
+    if (serverFieldError) {
+      const field = controls.find(control => control.name === serverFieldError.field);
+      if (field) field.setCustomValidity(serverFieldError.message);
+    }
+    return controls.filter(control => !control.validity.valid);
+  }
+  function errorMessage(control) {
+    if (control.validity.valueMissing) return control.type === 'checkbox' ? 'Please confirm before submitting.' : 'This field is required.';
+    return control.validationMessage || 'Please check this answer.';
+  }
+  function showValidation(focusFirst = false) {
+    const invalid = validateControls();
+    for (const control of Array.from(form.elements)) {
+      if (!control.id || !control.name || control.name === 'fax') continue;
+      const id = control.id + '-error';
+      let message = document.getElementById(id);
+      const isInvalid = invalid.includes(control);
+      const describedBy = (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean).filter(value => value !== id);
+      if (isInvalid) {
+        control.setAttribute('aria-invalid', 'true');
+        if (!message) {
+          message = document.createElement('p');
+          message.id = id;
+          message.className = 'hp-field-error';
+          const wrapper = control.closest('.hp-field');
+          if (wrapper) wrapper.append(message);
+          else control.closest('.hp-consent')?.insertAdjacentElement('afterend', message);
+        }
+        message.textContent = errorMessage(control);
+        describedBy.push(id);
+      } else {
+        control.removeAttribute('aria-invalid');
+        message?.remove();
+      }
+      if (describedBy.length) control.setAttribute('aria-describedby', describedBy.join(' '));
+      else control.removeAttribute('aria-describedby');
+    }
+    summary.replaceChildren();
+    summary.hidden = invalid.length === 0;
+    if (invalid.length) {
+      const title = document.createElement('strong');
+      title.textContent = 'Please complete or correct ' + invalid.length + (invalid.length === 1 ? ' field:' : ' fields:');
+      const list = document.createElement('ul');
+      for (const control of invalid) {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = '#' + control.id;
+        link.textContent = fieldLabel(control) + ' — ' + errorMessage(control);
+        link.addEventListener('click', event => { event.preventDefault(); control.focus(); control.scrollIntoView({ block: 'center' }); });
+        item.append(link);
+        list.append(item);
+      }
+      summary.append(title, list);
+      if (focusFirst) {
+        invalid[0].focus();
+        invalid[0].scrollIntoView({ block: 'center' });
+      }
+    }
+    return invalid.length === 0;
+  }
+  function refreshValidation(event) {
+    if (serverFieldError && event.target?.name === serverFieldError.field) serverFieldError = null;
+    if (attempted) showValidation();
+  }
+  form.addEventListener('input', refreshValidation);
+  form.addEventListener('change', refreshValidation);
+  saveCopy.addEventListener('click', () => {
+    const lines = ['Reliv Medicare — acquisition proposal (personal copy, not a submitted receipt)', ''];
+    for (const control of Array.from(form.elements)) {
+      if (!control.name || control.name === 'fax' || control.disabled) continue;
+      const value = control.type === 'checkbox' ? (control.checked ? 'Confirmed' : 'Not confirmed') : control.value;
+      if (value) lines.push(fieldLabel(control) + ': ' + value);
+    }
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = 'reliv-acquisition-proposal.txt'; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (submitting || complete || !form.reportValidity()) return;
+    if (submitting || complete) return;
+    attempted = true;
+    serverFieldError = null;
     status.hidden = true;
     status.textContent = '';
+    if (!showValidation(true)) return;
     const data = Object.fromEntries(new FormData(form));
     data.consent = document.getElementById('hp-consent').checked;
     // Include consistent independent-management values even when their selects are disabled.
@@ -138,6 +251,11 @@
       });
       const result = await response.json().catch(() => null);
       if (!response.ok || !result?.ok || !result.referenceId) {
+        if (response.status === 400 && result?.field) {
+          serverFieldError = { field: result.field, message: result.error };
+          showValidation(true);
+          return;
+        }
         throw new Error(result?.error || 'The proposal could not be submitted. Please try again.');
       }
       complete = true;
@@ -151,6 +269,8 @@
         ? 'The submission timed out and delivery could not be confirmed. Please try again or contact the person who shared this form.'
         : error.message || 'We could not submit your proposal. Please check your connection and retry.';
       status.hidden = false;
+      saveCopy.hidden = false;
+      status.focus();
     } finally {
       submitting = false;
       form.removeAttribute('aria-busy');
