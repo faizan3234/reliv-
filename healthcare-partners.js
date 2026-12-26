@@ -6,6 +6,7 @@
   const preview = document.getElementById('hp-preview');
   const success = document.getElementById('hp-success');
   const ref = document.getElementById('hp-reference');
+  const successMessage = document.getElementById('hp-success-message');
   if (!form || !submit || !status || !preview || !success || !ref) return;
 
   const price = document.getElementById('hp-price');
@@ -247,7 +248,7 @@
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify(data),
         cache: 'no-store',
-        signal: typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(30000) : undefined
+        signal: typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(45000) : undefined
       });
       const result = await response.json().catch(() => null);
       if (!response.ok || !result?.ok || !result.referenceId) {
@@ -259,6 +260,9 @@
         throw new Error(result?.error || 'The proposal could not be submitted. Please try again.');
       }
       complete = true;
+      if (successMessage) successMessage.textContent = result.emailStatus === 'pending'
+        ? 'Your proposal has been securely saved for the acquisition desk. Email notification is pending; there is no need to submit again. Please retain your reference.'
+        : 'Your proposal has been accepted for delivery to the Reliv acquisition desk. The founders may contact you using the details provided.';
       ref.textContent = result.referenceId;
       form.reset();
       form.hidden = true;

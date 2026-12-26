@@ -1,4 +1,6 @@
 const crypto = require('node:crypto');
+const nodemailer = require('nodemailer');
+const blob = require('@vercel/blob');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_BODY_BYTES = 16000;
@@ -168,72 +170,75 @@ async function dispatch({ to, subject, fields, replyTo }) {
       keys.map(key => '<tr><th style="width:39%;text-align:left;vertical-align:top;padding:9px 7px;border-bottom:1px solid #e3d9cf;font-size:13px;color:#5d554e;overflow-wrap:anywhere">' + escapeHtml(key) + '</th><td style="padding:9px 7px;border-bottom:1px solid #e3d9cf;white-space:pre-wrap;font-size:14px;overflow-wrap:anywhere">' + escapeHtml(fields[key]) + '</td></tr>').join('') +
     '</table>').join('') + '<p style="font-size:12px;color:#675f58;margin-top:24px">This is an indicative acquisition proposal submitted via the healthcare partners form. It is not an accepted or binding transaction.</p></div></div>';
   const reference = fields['Reference ID'];
-  // Provider acknowledgements and failure categories only: never log private addresses,
-  // proposal data, response bodies, credentials, or user-supplied free text.
-  function log(provider, outcome, status, slot) {
-    const detail = { reference, provider, outcome, status, ...(slot === undefined ? {} : { recipientSlot: slot }) };
-    if (outcome === 'accepted') console.info('[healthcare-partners] mail', detail);
+  function result(provider, status, reason, httpStatus) {
+    const detail = { reference, provider, status, reason, ...(httpStatus ? { httpStatus } : {}) };
+    if (status === 'accepted') console.info('[healthcare-partners] mail', detail);
     else console.warn('[healthcare-partners] mail', detail);
+    return { provider, status, reason };
   }
-  if (process.env.RESEND_API_KEY) {
+
+  // Authenticated HTTP delivery is preferred. The sender must be verified by Resend.
+  if (process.env.RESEND_API_KEY && process.env.RESEND_FROM_EMAIL) {
     try {
       const sent = await fetch('https://api.resend.com/emails', {
         method: 'POST',
-        headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: process.env.RESEND_FROM_EMAIL || 'Reliv Acquisition Desk <onboarding@resend.dev>', to, reply_to: replyTo, subject, text, html }),
-        signal: AbortSignal.timeout(8000)
+        headers: {
+          Authorization: 'Bearer ' + process.env.RESEND_API_KEY,
+          'Content-Type': 'application/json',
+          'Idempotency-Key': reference
+        },
+        body: JSON.stringify({ from: process.env.RESEND_FROM_EMAIL, to, reply_to: replyTo, subject, text, html }),
+        signal: AbortSignal.timeout(12000)
       });
-      if (sent.ok) {
-        log('resend', 'accepted', sent.status);
-        return true;
-      }
-      log('resend', 'rejected', sent.status);
+      const payload = await sent.json().catch(() => null);
+      if (sent.ok && typeof payload?.id === 'string' && payload.id) return result('resend', 'accepted', 'provider_acknowledged', sent.status);
+      return result('resend', 'pending', 'provider_rejected_or_unconfirmed', sent.status);
     } catch {
-      // An interrupted request may have reached the provider; avoid duplicate mail.
-      log('resend', 'unconfirmed_transport', null);
-      return false;
+      return result('resend', 'pending', 'unconfirmed_transport');
     }
   }
 
-  // Send one submission to the recognised FormSubmit destination and CC the other
-  // private recipient. This avoids requiring two independent form activations.
-  // The alternate destination is tried only after a clear negative acknowledgement.
-  const origin = (process.env.RELIV_SITE_ORIGIN || 'https://relivkiosk.vercel.app').replace(/\/+$/, '');
-  for (let slot = 0; slot < to.length; slot++) {
-    const address = to[slot];
-    const cc = to.filter((_, i) => i !== slot).join(',');
-    let sent;
+  // Dedicated mailbox app password, stored only in Vercel environment variables.
+  // Never send through the known blocked unauthenticated relay.
+  const smtpUser = (process.env.RELIV_SMTP_USER || '').trim();
+  const appPassword = (process.env.RELIV_SMTP_APP_PASSWORD || '').replace(/\s+/g, '');
+  if (EMAIL_RE.test(smtpUser) && appPassword) {
+    let transporter;
     try {
-      // Match the previously activated commercial enquiry form's multipart submission
-      // and cross-origin referrer (the site origin rather than an individual route).
-      const relayData = new FormData();
-      for (const [key, value] of Object.entries({ _captcha: 'false', _template: 'table', _subject: subject, _replyto: replyTo, _cc: cc, email: replyTo, ...fields })) relayData.append(key, String(value));
-      sent = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(address).replace(/%40/gi, '@'), {
-        method: 'POST',
-        headers: { Accept: 'application/json', Origin: origin, Referer: origin + '/' },
-        body: relayData,
-        signal: AbortSignal.timeout(8000)
+      transporter = nodemailer.createTransport({
+        host: 'smtp.gmail.com', port: 465, secure: true,
+        auth: { user: smtpUser, pass: appPassword },
+        connectionTimeout: 6000, greetingTimeout: 6000, socketTimeout: 12000
       });
-    } catch {
-      log('formsubmit', 'unconfirmed_transport', null, slot);
-      return false;
+      const sent = await transporter.sendMail({
+        from: { name: 'Reliv Acquisition Desk', address: smtpUser },
+        to, replyTo, subject, text, html
+      });
+      const accepted = new Set((sent.accepted || []).map(address => String(address).toLowerCase()));
+      const count = to.filter(address => accepted.has(address.toLowerCase())).length;
+      if (count === to.length) return result('gmail-smtp', 'accepted', 'both_recipients_accepted');
+      return result('gmail-smtp', count ? 'partial' : 'pending', count ? 'one_recipient_accepted' : 'recipients_rejected');
+    } catch (error) {
+      // Only fixed error-code categories; never print SMTP server messages or secrets.
+      const reason = ['EAUTH', 'ECONNECTION', 'ETIMEDOUT', 'ESOCKET', 'EENVELOPE'].includes(error?.code) ? error.code : 'unconfirmed_transport';
+      return result('gmail-smtp', 'pending', reason);
+    } finally {
+      transporter?.close();
     }
-    const result = await sent.json().catch(() => null);
-    const message = String(result?.message || '');
-    const needsActivation = /activat|confirm (?:your|the) (?:email|form)|verif(?:y|ication) (?:your|the) (?:email|form)/i.test(message);
-    const blocked = /captcha|spam|blocked|not allowed/i.test(message);
-    const accepted = sent.ok && (result?.success === true || result?.success === 'true') && !needsActivation && !blocked;
-    if (accepted) {
-      log('formsubmit', 'accepted', sent.status, slot);
-      return true;
-    }
-    const outcome = needsActivation ? 'activation_required' : blocked ? 'relay_rejected' : result ? 'negative_acknowledgement' : 'non_json_response';
-    log('formsubmit', outcome, sent.status, slot);
-    // A relay outage, rate limit or ambiguous response is not a reason to
-    // submit the same confidential proposal again automatically.
-    if (blocked || (!needsActivation && (!result || sent.status === 429 || sent.status >= 500))) return false;
   }
-  return false;
+  return result('none', 'pending', 'authenticated_sender_not_configured');
+}
+
+// The optional backup is private, server-only, and contains no delivery credentials.
+function storageEnabled() {
+  return process.env.RELIV_PROPOSAL_STORAGE_ENABLED === 'true';
+}
+async function savePrivateProposal(record, overwrite = false) {
+  const date = record.receivedAt.slice(0, 10);
+  return blob.put('healthcare-proposals/' + date + '/' + record.referenceId + '.json', JSON.stringify(record, null, 2), {
+    access: 'private', contentType: 'application/json', addRandomSuffix: false,
+    allowOverwrite: overwrite, cacheControlMaxAge: 60, abortSignal: AbortSignal.timeout(6000)
+  });
 }
 
 module.exports = async function handler(req, res) {
@@ -287,15 +292,41 @@ module.exports = async function handler(req, res) {
     'Contact consent': 'Confirmed',
     'Submitted at (UTC)': new Date().toISOString()
   };
+  const record = { referenceId, receivedAt: fields['Submitted at (UTC)'], emailStatus: 'pending', fields };
+  let stored = false;
+  if (storageEnabled()) {
+    try {
+      await savePrivateProposal(record);
+      stored = true;
+      console.info('[healthcare-partners] private proposal saved', { reference: referenceId });
+    } catch {
+      console.error('[healthcare-partners] private storage failed', { reference: referenceId });
+    }
+  }
+
+  let delivery = { status: 'pending', provider: 'none', reason: 'configuration_error' };
   try {
-    const delivered = await dispatch({
+    delivery = await dispatch({
       to: recipients(), subject: '[Reliv Healthcare Acquisition] ' + amount + ' for ' + proposal.ownership + '% · ' + referenceId,
       fields, replyTo: proposal.email
     });
-    if (!delivered) return json(res, 502, { ok: false, error: 'The email service did not confirm your submission. Your answers are still here. Save a copy or try again later.' });
-    return json(res, 200, { ok: true, referenceId });
   } catch {
     console.error('[healthcare-partners] mail configuration or dispatch error', { reference: referenceId });
-    return json(res, 502, { ok: false, error: 'The email service is temporarily unavailable. Your answers are still here. Save a copy or try again later.' });
   }
+  if (stored) {
+    try {
+      await savePrivateProposal({ ...record, emailStatus: delivery.status, emailProvider: delivery.provider, emailReason: delivery.reason }, true);
+    } catch {
+      console.warn('[healthcare-partners] proposal saved; notification status update failed', { reference: referenceId });
+    }
+  }
+  if (delivery.status === 'accepted') {
+    return json(res, 200, { ok: true, referenceId, stored, emailStatus: 'accepted' });
+  }
+  if (stored) {
+    // A real server-side save—not a false promise that email arrived.
+    return json(res, 202, { ok: true, referenceId, stored: true, emailStatus: 'pending' });
+  }
+  // If both storage and email fail, don't clear the user's form or invent a receipt.
+  return json(res, 503, { ok: false, error: 'The acquisition desk is temporarily unable to receive your proposal. Your answers are preserved on this page. Save a copy and contact the person who invited you.' });
 };

@@ -9,8 +9,8 @@
   <meta name="description" content="Submit a confidential strategic acquisition proposal for Reliv Medicare Private Limited.">
   <title>Healthcare Partners | Reliv Medicare — Acquisition Proposal</title>
   <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg">
-  <link rel="stylesheet" href="/healthcare-partners.css?v=20261226-validation">
-  <script src="/healthcare-partners.js?v=20261226-validation" defer></script>
+  <link rel="stylesheet" href="/healthcare-partners.css?v=20261226-authenticated-mail">
+  <script src="/healthcare-partners.js?v=20261226-authenticated-mail" defer></script>
 </head>
 <body class="hp-page">
   <a class="hp-skip" href="#proposal">Skip to proposal</a>
@@ -103,7 +103,7 @@
         </fieldset>
         <div class="hp-trap" aria-hidden="true"><label for="hp-fax">Leave this field empty</label><input id="hp-fax" name="fax" type="text" tabindex="-1" autocomplete="off"></div>
         <label class="hp-consent"><input type="checkbox" id="hp-consent" name="consent" required><span>I confirm that I am the prospective buyer or am authorised to submit this proposal, that the information is accurate to the best of my knowledge, and that Reliv may contact me regarding it. <span class="hp-required" aria-hidden="true">*</span></span></label>
-        <p class="hp-privacy">Your information is sent privately to the authorised Reliv acquisition desk through server-side email delivery. It will not be published on the bidding ledger.</p>
+        <p class="hp-privacy">Your information is handled privately by the authorised Reliv acquisition desk and may be retained securely to ensure your proposal is not lost. It will not be published on the bidding ledger.</p>
         <div id="hp-validation-summary" class="hp-validation-summary" role="alert" hidden></div>
         <button type="submit" id="hp-submit" class="hp-submit" disabled>Submit acquisition proposal <span aria-hidden="true">→</span></button>
         <p id="hp-status" class="hp-alert" role="alert" tabindex="-1" hidden></p>
@@ -112,7 +112,7 @@
       <div id="hp-success" class="hp-success" tabindex="-1" role="status" hidden>
         <div class="hp-success-icon" aria-hidden="true">✓</div>
         <h2>Proposal submitted</h2>
-        <p>Your proposal was accepted by the submission service for delivery to the Reliv acquisition desk. The founders may contact you using the details provided.</p>
+        <p id="hp-success-message">Your proposal has been received by the Reliv acquisition desk. The founders may contact you using the details provided.</p>
         <p class="hp-reference">Reference: <strong id="hp-reference"></strong></p>
         <p class="hp-success-note">This acknowledgement is not an acceptance or completed acquisition.</p>
       </div>
