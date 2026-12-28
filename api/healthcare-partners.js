@@ -12,10 +12,8 @@ const BUYER_TYPES = new Set([
 ]);
 const TIMELINES = new Set(['As soon as practicable (expedited closing)', 'By the end of this week', 'Within 7 days', 'Within 14 days', 'Within 30 days', '31–60 days', '61–90 days', 'More than 90 days', 'Flexible / subject to due diligence']);
 const URGENCY = new Set(['Immediately (within 24 hours)', 'Within 48 hours', 'By the end of this week', 'Within 7 days', 'Within 14 days', 'Within 30 days', 'Exploratory / no fixed date']);
-const PAYMENTS = new Set(['Single payment at closing', 'Staged payments / milestones', 'Combination of upfront and deferred consideration', 'Open to discussion']);
-const STAGED_PAYMENTS = new Set(['Staged payments / milestones', 'Combination of upfront and deferred consideration']);
-const PAYMENT_TIMELINES = new Set(['Immediately (same day as acceptance)', 'Within 24 hours', 'Within 48 hours', 'Within 3 business days', 'By the end of the week of acceptance', 'Within 7 days', 'Within 14 days', 'Within 30 days', 'More than 30 days', 'To be agreed after due diligence']);
-const SETTLEMENT_TIMELINES = new Set(['Within 7 days', 'Within 14 days', 'Within 30 days', '31–60 days', '61–90 days', 'More than 90 days', 'Subject to mutually agreed milestones']);
+const FULL_PAYMENT = '100% in a single payment at or before closing';
+const PAYMENT_TIMELINES = new Set(['Immediately (same day as acceptance)', 'Within 24 hours', 'Within 48 hours', 'Within 3 business days', 'By the end of the week of acceptance', 'Within 7 days', 'Within 14 days', 'Within 30 days']);
 const READINESS = new Set(['', 'Ready to proceed, subject to due diligence', 'Internal approval in progress', 'Funding arrangements in progress', 'Initial evaluation', 'Prefer to discuss privately']);
 const FOUNDER_ROLES = new Set(['Retain founder(s) as strategic decision-makers', 'Retain founder(s) in operating / technical leadership', 'Retain founder(s) as advisors, without decision authority', 'Time-limited handover, then independent management', 'Fully independent management; no ongoing founder role', 'Open to discussion']);
 const INDEPENDENT_ROLES = new Set(['Time-limited handover, then independent management', 'Fully independent management; no ongoing founder role']);
@@ -94,10 +92,13 @@ function validate(body) {
   const buyerType = field(body, 'buyerType', 'Buyer type', 90, true);
   const timeline = field(body, 'timeline', 'Target closing timeline', 80, true);
   const urgency = field(body, 'urgency', 'Discussion urgency', 80, true);
-  const paymentStructure = field(body, 'paymentStructure', 'Payment structure', 120, true);
-  const paymentTimeline = field(body, 'paymentTimeline', 'Earliest proposed payment after offer acceptance', 100, true);
-  const settlementTimeline = field(body, 'settlementTimeline', 'Full settlement timeline', 100);
-  const initialPaymentPercent = field(body, 'initialPaymentPercent', 'Proposed initial payment percentage', 10);
+  const paymentTimeline = field(body, 'paymentTimeline', 'Full payment timing after offer acceptance', 100, true);
+  // A stale client may still send the old single-payment value. Never accept
+  // an alternative payment structure or nonempty staged-payment details.
+  if ((Object.hasOwn(body, 'paymentStructure') && body.paymentStructure !== 'Single payment at closing') ||
+      ['initialPaymentPercent', 'settlementTimeline'].some(key => Object.hasOwn(body, key) && body[key] !== '')) {
+    invalidField('paymentTimeline', 'Select a timing for the full purchase price in a single payment.');
+  }
   const fundingReadiness = field(body, 'fundingReadiness', 'Funding / approval status', 120);
   const founderRole = field(body, 'founderRole', 'Preferred founder role', 120, true);
   let governance = field(body, 'governance', 'Decision-making arrangement', 120);
@@ -113,18 +114,12 @@ function validate(body) {
   if (!BUYER_TYPES.has(buyerType)) invalidField('buyerType', 'Select a valid buyer type.');
   for (const [value, allowed, label, key] of [
     [timeline, TIMELINES, 'target closing timeline', 'timeline'], [urgency, URGENCY, 'discussion urgency', 'urgency'],
-    [paymentStructure, PAYMENTS, 'payment structure', 'paymentStructure'], [paymentTimeline, PAYMENT_TIMELINES, 'payment timing', 'paymentTimeline'], [fundingReadiness, READINESS, 'funding / approval status', 'fundingReadiness'],
+    [paymentTimeline, PAYMENT_TIMELINES, 'full payment timing (within 30 days)', 'paymentTimeline'], [fundingReadiness, READINESS, 'funding / approval status', 'fundingReadiness'],
     [founderRole, FOUNDER_ROLES, 'founder role', 'founderRole'], [governance, GOVERNANCE, 'decision-making arrangement', 'governance'],
     [transitionSupport, SUPPORT, 'handover period', 'transitionSupport'], [founderEngagement, ENGAGEMENT, 'ongoing founder engagement', 'founderEngagement'], [founderCommitment, FOUNDER_COMMITMENTS, 'founder time commitment', 'founderCommitment'],
     [strategicDirection, STRATEGIC_DIRECTIONS, 'strategic direction', 'strategicDirection'], [nextStep, NEXT_STEPS, 'next step', 'nextStep'],
     [contactMethod, CONTACT_METHODS, 'contact method', 'contactMethod']
   ]) if (!allowed.has(value)) invalidField(key, 'Select a valid ' + label + '.');
-  if (STAGED_PAYMENTS.has(paymentStructure)) {
-    if (!SETTLEMENT_TIMELINES.has(settlementTimeline)) invalidField('settlementTimeline', 'Select the intended full settlement timeline for the staged purchase price.');
-    if (initialPaymentPercent && (!/^\d{1,2}(?:\.\d)?$/.test(initialPaymentPercent) || Number(initialPaymentPercent) < 0.1 || Number(initialPaymentPercent) > 99.9)) invalidField('initialPaymentPercent', 'The initial payment proportion must be between 0.1% and 99.9%.');
-  } else if (settlementTimeline || initialPaymentPercent) {
-    invalidField('paymentStructure', 'Initial payment details and full settlement timeline apply only to staged or deferred payment structures.');
-  }
   if (contactMethod === 'Phone / WhatsApp' && !phone) invalidField('phone', 'Provide a phone number for your preferred contact method.');
   if (INDEPENDENT_ROLES.has(founderRole)) {
     if (governance && governance !== 'Acquirer retains final decision-making authority') invalidField('governance', 'Independent management requires the acquirer to retain final decision-making authority.');
@@ -141,7 +136,7 @@ function validate(body) {
   const ownership = Number(body.ownership);
   const amount = parsePrice(body.price, body.unit);
   if (body.consent !== true) invalidField('consent', 'Please confirm your details and permission to contact you.');
-  return { name, designation, organisation, email, phone, buyerType, location, timeline, urgency, paymentStructure, paymentTimeline, settlementTimeline, initialPaymentPercent, fundingReadiness, founderRole, governance, transitionSupport, founderEngagement, founderCommitment, strategicDirection, nextStep, contactMethod, notes, ownership, amount };
+  return { name, designation, organisation, email, phone, buyerType, location, timeline, urgency, paymentTimeline, fundingReadiness, founderRole, governance, transitionSupport, founderEngagement, founderCommitment, strategicDirection, nextStep, contactMethod, notes, ownership, amount };
 }
 
 function escapeHtml(value) {
@@ -158,14 +153,14 @@ async function dispatch({ to, subject, fields, replyTo }) {
   const text = Object.entries(fields).map(([key, val]) => key + ': ' + val).join('\n');
   const sections = [
     ['Buyer and organisation', ['Buyer name', 'Designation', 'Organisation / buyer entity', 'Buyer type', 'Email', 'Phone / WhatsApp', 'City / country']],
-    ['Commercial terms', ['Transaction type', 'Ownership proposed', 'Total acquisition offer', 'Purchase price (numeric INR)', 'Preferred payment structure', 'Funding / internal approval status']],
-    ['Timing and payment readiness', ['Discussion urgency', 'Preferred acquisition completion (from submission)', 'Earliest proposed payment after offer acceptance', 'Payment timing applies to', 'Initial payment proportion', 'Target full settlement after acceptance']],
+    ['Commercial terms', ['Transaction type', 'Ownership proposed', 'Total acquisition offer', 'Purchase price (numeric INR)', 'Payment structure', 'Funding / internal approval status']],
+    ['Timing and payment readiness', ['Discussion urgency', 'Preferred acquisition completion (from submission)', 'Full payment after offer acceptance']],
     ['Founder involvement and transition', ['Preferred founder involvement', 'Decision-making arrangement', 'Founder support / handover period', 'Ongoing founder engagement', 'Expected founder time commitment', 'Strategic direction for Reliv']],
     ['Next steps and notes', ['Preferred next step', 'Preferred contact method', 'Notes for founders', 'Contact consent', 'Submitted at (UTC)']]
   ];
   const html = '<div style="font-family:Arial,sans-serif;line-height:1.5;color:#211e1a;max-width:720px;margin:0 auto;border:1px solid #e3d9cf;border-radius:12px;overflow:hidden">' +
     '<div style="background:#211e1a;color:#fff;padding:24px"><div style="font-size:13px;color:#f5be99;letter-spacing:1px;font-weight:bold">RELIV MEDICARE · CORPORATE ACQUISITION DESK</div><h1 style="font-size:24px;margin:10px 0">New healthcare acquisition proposal</h1><p style="margin:0;font-size:14px">Reference: ' + escapeHtml(fields['Reference ID']) + '</p></div>' +
-    '<div style="background:#faf2e8;padding:18px 24px"><strong style="font-size:21px;color:#a33610">' + escapeHtml(fields['Total acquisition offer']) + ' for ' + escapeHtml(fields['Ownership proposed']) + ' ownership</strong><p style="margin:4px 0 0">' + escapeHtml(fields['Organisation / buyer entity']) + ' · ' + escapeHtml(fields['Buyer name']) + '</p><p style="margin:10px 0 0;font-size:14px"><strong>Acquisition timing:</strong> ' + escapeHtml(fields['Preferred acquisition completion (from submission)']) + '<br><strong>Earliest payment after acceptance:</strong> ' + escapeHtml(fields['Earliest proposed payment after offer acceptance']) + ' (' + escapeHtml(fields['Payment timing applies to']) + ')</p></div>' +
+    '<div style="background:#faf2e8;padding:18px 24px"><strong style="font-size:21px;color:#a33610">' + escapeHtml(fields['Total acquisition offer']) + ' for ' + escapeHtml(fields['Ownership proposed']) + ' ownership</strong><p style="margin:4px 0 0">' + escapeHtml(fields['Organisation / buyer entity']) + ' · ' + escapeHtml(fields['Buyer name']) + '</p><p style="margin:10px 0 0;font-size:14px"><strong>Acquisition timing:</strong> ' + escapeHtml(fields['Preferred acquisition completion (from submission)']) + '<br><strong>100% payment after acceptance:</strong> ' + escapeHtml(fields['Full payment after offer acceptance']) + '</p></div>' +
     '<div style="padding:0 20px 16px">' + sections.map(([heading, keys]) => '<h2 style="font-size:16px;border-bottom:2px solid #bc3a0e;margin:24px 0 5px;padding-bottom:8px">' + escapeHtml(heading) + '</h2><table style="border-collapse:collapse;width:100%;table-layout:fixed">' +
       keys.map(key => '<tr><th style="width:39%;text-align:left;vertical-align:top;padding:9px 7px;border-bottom:1px solid #e3d9cf;font-size:13px;color:#5d554e;overflow-wrap:anywhere">' + escapeHtml(key) + '</th><td style="padding:9px 7px;border-bottom:1px solid #e3d9cf;white-space:pre-wrap;font-size:14px;overflow-wrap:anywhere">' + escapeHtml(fields[key]) + '</td></tr>').join('') +
     '</table>').join('') + '<p style="font-size:12px;color:#675f58;margin-top:24px">This is an indicative acquisition proposal submitted via the healthcare partners form. It is not an accepted or binding transaction.</p></div></div>';
@@ -274,11 +269,8 @@ module.exports = async function handler(req, res) {
     'Purchase price (numeric INR)': String(proposal.amount),
     'Preferred acquisition completion (from submission)': proposal.timeline,
     'Discussion urgency': proposal.urgency,
-    'Preferred payment structure': proposal.paymentStructure,
-    'Earliest proposed payment after offer acceptance': proposal.paymentTimeline,
-    'Payment timing applies to': STAGED_PAYMENTS.has(proposal.paymentStructure) ? 'Initial agreed payment' : proposal.paymentStructure === 'Single payment at closing' ? 'Full purchase consideration' : 'Purchase consideration, structure to be agreed',
-    'Initial payment proportion': STAGED_PAYMENTS.has(proposal.paymentStructure) ? (proposal.initialPaymentPercent ? Number(proposal.initialPaymentPercent) + '%' : 'Not specified') : 'Not applicable',
-    'Target full settlement after acceptance': STAGED_PAYMENTS.has(proposal.paymentStructure) ? proposal.settlementTimeline : 'As per proposed payment timing / agreed structure',
+    'Payment structure': FULL_PAYMENT,
+    'Full payment after offer acceptance': proposal.paymentTimeline,
     'Funding / internal approval status': proposal.fundingReadiness || 'Not specified',
     'Preferred founder involvement': proposal.founderRole,
     'Decision-making arrangement': proposal.governance || 'Not specified',

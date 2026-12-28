@@ -51,6 +51,16 @@ destination succeeds, the form retains its answers and permits a local copy.
 Keep access to the store restricted to authorised project operators. Review
 stored proposals regularly and remove records when they are no longer needed.
 
+## Purchase payment terms
+
+The form requires the buyer to select when the full purchase price (100%) can
+be paid in a single transaction at or before closing, within 30 days of offer
+acceptance. The API rejects staged, deferred, partial or unspecified payment
+structures and longer/open-ended payment timelines. The offer remains
+indicative and subject to agreed closing formalities; the form collects
+proposals, not money. Both notification formats identify the full payment
+structure and timing.
+
 ## Verification
 
 Run `npm run test:healthcare-partners`. Automated tests use mock providers.

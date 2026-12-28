@@ -11,7 +11,7 @@ const proposal = {
   name: 'Test Buyer', designation: 'Director', organisation: 'Test Healthcare',
   email: 'buyer@example.com', phone: '+91 98765 43210', buyerType: 'Healthcare group / hospital',
   location: 'Kolkata, India', ownership: '98', price: '25', unit: 'lakh',
-  timeline: 'By the end of this week', urgency: 'Immediately (within 24 hours)', paymentStructure: 'Single payment at closing', paymentTimeline: 'Immediately (same day as acceptance)',
+  timeline: 'By the end of this week', urgency: 'Immediately (within 24 hours)', paymentTimeline: 'Immediately (same day as acceptance)',
   fundingReadiness: 'Ready to proceed, subject to due diligence', founderRole: 'Retain founder(s) as strategic decision-makers',
   governance: 'Shared strategic decisions within an agreed scope', transitionSupport: '1 month', founderEngagement: 'Board / strategic role', founderCommitment: 'Periodic strategic decision-making',
   strategicDirection: 'Scale Reliv as a standalone business', nextStep: 'Schedule a founder discussion', contactMethod: 'Email', notes: 'Considering majority acquisition <test>', consent: true, fax: ''
@@ -78,7 +78,7 @@ test('validated proposals email the acquisition desk privately; failures never r
   assert.match(calls[0].body.text, /Purchase price \(numeric INR\): 2500000/);
   assert.match(calls[0].body.html, /&lt;test&gt;/);
   assert.match(calls[0].body.html, /Founder involvement and transition/);
-  for (const key of ['urgency','timeline','paymentStructure','paymentTimeline','fundingReadiness','founderRole','governance','transitionSupport','founderEngagement','founderCommitment','strategicDirection','nextStep','contactMethod']) assert.ok(calls[0].body.text.includes(proposal[key]), 'Missing field ' + key);
+  for (const key of ['urgency','timeline','paymentTimeline','fundingReadiness','founderRole','governance','transitionSupport','founderEngagement','founderCommitment','strategicDirection','nextStep','contactMethod']) assert.ok(calls[0].body.text.includes(proposal[key]), 'Missing field ' + key);
   assert.ok(!JSON.stringify(accepted.body).includes('founder@example.com'));
   const independent = await request({ ...proposal, founderRole: 'Fully independent management; no ongoing founder role', governance: '', founderEngagement: '', founderCommitment: '' });
   assert.equal(independent.statusCode, 200);
@@ -93,17 +93,15 @@ test('validated proposals email the acquisition desk privately; failures never r
     assert.ok(calls.at(-1).body.text.includes('Purchase price (numeric INR): ' + numeric));
   }
 
-  const staged = { ...proposal, timeline: 'As soon as practicable (expedited closing)', urgency: 'By the end of this week',
-    paymentStructure: 'Staged payments / milestones', paymentTimeline: 'By the end of the week of acceptance',
-    settlementTimeline: 'Within 30 days', initialPaymentPercent: '40.5' };
-  assert.equal((await request(staged)).statusCode, 200);
-  const stagedMail = calls.at(-1).body.text;
-  assert.match(stagedMail, /Earliest proposed payment after offer acceptance: By the end of the week of acceptance/);
-  assert.match(stagedMail, /Payment timing applies to: Initial agreed payment/);
-  assert.match(stagedMail, /Initial payment proportion: 40.5%/);
-  assert.match(stagedMail, /Target full settlement after acceptance: Within 30 days/);
-  assert.match(calls[0].body.html, /Earliest payment after acceptance/);
-  assert.match(calls[0].body.text, /Payment timing applies to: Full purchase consideration/);
+  assert.match(calls[0].body.text, /Payment structure: 100% in a single payment at or before closing/);
+  assert.match(calls[0].body.text, /Full payment after offer acceptance: Immediately \(same day as acceptance\)/);
+  assert.match(calls[0].body.html, /100% payment after acceptance/);
+  assert.match(calls[0].body.html, /100% in a single payment at or before closing/);
+  for (const format of [calls[0].body.text, calls[0].body.html]) {
+    assert.doesNotMatch(format, /Initial payment proportion|Target full settlement|Payment timing applies to/);
+  }
+  const legacy = await request({ ...proposal, paymentStructure: 'Single payment at closing' });
+  assert.equal(legacy.statusCode, 200, 'A cached full-payment form can still submit.');
   // Every selectable timing option in the real HTML must be accepted by the endpoint.
   const markup = fs.readFileSync(path.join(root, 'healthcare-partners.html'), 'utf8');
   const optionsFor = name => {
@@ -115,10 +113,26 @@ test('validated proposals email the acquisition desk privately; failures never r
     assert.ok(options.length > 5, 'Missing selectable timing options for ' + key);
     for (const value of options) assert.equal((await request({ ...proposal, [key]: value })).statusCode, 200, key + ': ' + value);
   }
-  for (const value of optionsFor('settlementTimeline')) assert.equal((await request({ ...staged, settlementTimeline: value })).statusCode, 200, value);
-  const beforeInvalidStaged = calls.length;
-  for (const bad of [{ settlementTimeline: '' }, { initialPaymentPercent: '100' }, { initialPaymentPercent: '0' }]) assert.equal((await request({ ...staged, ...bad })).statusCode, 400);
-  assert.equal(calls.length, beforeInvalidStaged);
+  assert.deepEqual(optionsFor('paymentTimeline'), [
+    'Immediately (same day as acceptance)', 'Within 24 hours', 'Within 48 hours',
+    'Within 3 business days', 'By the end of the week of acceptance',
+    'Within 7 days', 'Within 14 days', 'Within 30 days'
+  ]);
+  const beforeInvalidPayment = calls.length;
+  for (const bad of [
+    { paymentStructure: 'Staged payments / milestones', initialPaymentPercent: '10', settlementTimeline: 'Within 30 days' },
+    { paymentStructure: 'Combination of upfront and deferred consideration' },
+    { paymentStructure: 'Open to discussion' },
+    { paymentStructure: 'Advance payment' },
+    { paymentStructure: 'Single payment at closing', initialPaymentPercent: '90' },
+    { initialPaymentPercent: '10' }, { settlementTimeline: 'Within 7 days' },
+    { paymentTimeline: 'More than 30 days' }, { paymentTimeline: 'To be agreed after due diligence' },
+  ]) {
+    const rejected = await request({ ...proposal, ...bad });
+    assert.equal(rejected.statusCode, 400, JSON.stringify(bad));
+    assert.equal(rejected.body.field, 'paymentTimeline');
+  }
+  assert.equal(calls.length, beforeInvalidPayment, 'Rejected payment terms must never trigger mail.');
 
   const priorCalls = calls.length;
   for (const invalid of [
@@ -157,6 +171,9 @@ test('validated proposals email the acquisition desk privately; failures never r
   assert.equal(smtp.body.emailStatus, 'accepted');
   assert.deepEqual(smtpCalls.at(-1).to, ['founder@example.com', 'acquisitions@example.com']);
   assert.equal(smtpCalls.at(-1).replyTo, proposal.email);
+  assert.match(smtpCalls.at(-1).text, /Payment structure: 100% in a single payment at or before closing/);
+  assert.match(smtpCalls.at(-1).text, /Full payment after offer acceptance: Immediately/);
+  assert.match(smtpCalls.at(-1).html, /100% payment after acceptance/);
   smtpPartial = true;
   assert.equal((await request()).statusCode, 503, 'Partial mail acceptance alone is not both mailboxes.');
   process.env.RELIV_PROPOSAL_STORAGE_ENABLED = 'true';
@@ -226,8 +243,10 @@ test('standalone route bypasses inbox mode and is excluded from service-worker c
 
 test('client retains failed proposals and acknowledges successful dispatch with a reference', async () => {
   const html = fs.readFileSync(path.join(root,'healthcare-partners.html'),'utf8');
-  for (const key of ['name','designation','organisation','email','ownership','price','unit','notes','consent','urgency','timeline','paymentStructure','paymentTimeline','settlementTimeline','initialPaymentPercent','fundingReadiness','founderRole','governance','transitionSupport','founderEngagement','founderCommitment','strategicDirection','nextStep','contactMethod']) assert.ok(html.includes('name="' + key + '"'));
+  for (const key of ['name','designation','organisation','email','ownership','price','unit','notes','consent','urgency','timeline','paymentTimeline','fundingReadiness','founderRole','governance','transitionSupport','founderEngagement','founderCommitment','strategicDirection','nextStep','contactMethod']) assert.ok(html.includes('name="' + key + '"'));
   assert.match(html, /min="90" max="100"/);
+  assert.match(html, /When can you pay 100% of the purchase price in a single payment\?/);
+  assert.doesNotMatch(html, /name="(?:paymentStructure|settlementTimeline|initialPaymentPercent)"|Staged payments|deferred consideration/);
   assert.doesNotMatch(html, /value="rupee"|Rupees \(₹\)/);
   assert.match(html, /Minimum ₹1 lakh/);
   assert.match(html, /class="hp-required"/);
@@ -249,7 +268,7 @@ test('client retains failed proposals and acknowledges successful dispatch with 
     };
     return ids[id];
   }
-  const controls = [['hp-name', 'name'], ['hp-price','price'], ['hp-unit','unit'], ['hp-ownership','ownership'], ['hp-phone','phone'], ['hp-founder-role','founderRole'], ['hp-governance','governance'], ['hp-engagement','founderEngagement'], ['hp-founder-commitment','founderCommitment'], ['hp-settlement','settlementTimeline'], ['hp-initial-payment','initialPaymentPercent'], ['hp-consent','consent']].map(([id,name]) => { const el = element(id); el.name = name; el.labels = [{ textContent: name }]; return el; });
+  const controls = [['hp-name', 'name'], ['hp-price','price'], ['hp-unit','unit'], ['hp-ownership','ownership'], ['hp-phone','phone'], ['hp-founder-role','founderRole'], ['hp-governance','governance'], ['hp-engagement','founderEngagement'], ['hp-founder-commitment','founderCommitment'], ['hp-payment-timeline','paymentTimeline'], ['hp-consent','consent']].map(([id,name]) => { const el = element(id); el.name = name; el.labels = [{ textContent: name }]; return el; });
   element('hp-form').elements = controls;
   element('hp-name').required = true;
   element('hp-name').value = proposal.name;
@@ -260,7 +279,8 @@ test('client retains failed proposals and acknowledges successful dispatch with 
   element('hp-ownership').value = '98';
   element('hp-consent').checked = true;
   element('hp-founder-role').value = proposal.founderRole;
-  element('hp-payment').value = proposal.paymentStructure;
+  element('hp-payment-timeline').value = proposal.paymentTimeline;
+  element('hp-payment-timeline').required = true;
   element('hp-success').hidden = true;
   let accepted = false;
   const payloads = [];
@@ -286,20 +306,6 @@ test('client retains failed proposals and acknowledges successful dispatch with 
   element('hp-unit').value = 'lakh';
   element('hp-price').value = '25';
   element('hp-unit').handlers.change();
-  assert.equal(element('hp-settlement-wrap').hidden, true);
-  element('hp-payment').value = 'Staged payments / milestones';
-  element('hp-payment').handlers.change();
-  assert.equal(element('hp-initial-wrap').hidden, false);
-  assert.equal(element('hp-settlement').required, true);
-  assert.equal(element('hp-settlement').disabled, false);
-  element('hp-initial-payment').value = '40';
-  element('hp-settlement').value = 'Within 30 days';
-  element('hp-payment').value = proposal.paymentStructure;
-  element('hp-payment').handlers.change();
-  assert.equal(element('hp-settlement-wrap').hidden, true);
-  assert.equal(element('hp-settlement').required, false);
-  assert.equal(element('hp-settlement').value, '');
-  assert.equal(element('hp-initial-payment').value, '');
   element('hp-founder-role').value = 'Fully independent management; no ongoing founder role';
   element('hp-founder-role').handlers.change();
   assert.equal(element('hp-governance').value, 'Acquirer retains final decision-making authority');
@@ -328,6 +334,11 @@ test('client retains failed proposals and acknowledges successful dispatch with 
   assert.equal(element('hp-name').focused, true);
   element('hp-name').value = proposal.name;
   element('hp-phone').value = proposal.phone;
+  element('hp-payment-timeline').value = '';
+  await submit({ preventDefault() {} });
+  assert.equal(payloads.length, 0);
+  assert.equal(element('hp-payment-timeline').attributes['aria-invalid'], 'true');
+  element('hp-payment-timeline').value = proposal.paymentTimeline;
   await submit({ preventDefault() {} });
   assert.equal(element('hp-status').hidden, false);
   assert.equal(element('hp-status').textContent, 'Delivery unavailable');
@@ -343,4 +354,8 @@ test('client retains failed proposals and acknowledges successful dispatch with 
   assert.match(element('hp-success-message').textContent, /securely saved.*Email notification is pending/);
   assert.equal(payloads[1][0], '/api/healthcare-partners');
   assert.equal(payloads[1][1].consent, true);
+  assert.equal(payloads[1][1].paymentTimeline, proposal.paymentTimeline);
+  for (const field of ['paymentStructure','initialPaymentPercent','settlementTimeline']) {
+    assert.ok(!Object.hasOwn(payloads[1][1], field));
+  }
 });
