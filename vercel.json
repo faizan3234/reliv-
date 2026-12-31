@@ -5,15 +5,26 @@
   },
   "rewrites": [
     {
-      "source": "/bidding",
-      "destination": "/bidding.html"
-    },
-    {
       "source": "/healthcare-partners",
       "destination": "/healthcare-partners.html"
     }
   ],
   "redirects": [
+    {
+      "source": "/bidding",
+      "destination": "/healthcare-partners",
+      "permanent": true
+    },
+    {
+      "source": "/bidding.html",
+      "destination": "/healthcare-partners",
+      "permanent": true
+    },
+    {
+      "source": "/content/acquisition-bids.json",
+      "destination": "/healthcare-partners",
+      "permanent": true
+    },
     {
       "source": "/index.html",
       "destination": "/",

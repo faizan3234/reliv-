@@ -5,7 +5,7 @@ const blob = require('@vercel/blob');
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_BODY_BYTES = 16000;
 const UNITS = { lakh: 100000n, crore: 10000000n };
-const MIN_OFFER = 100000n;
+const MIN_OFFER = 3500000n;
 const BUYER_TYPES = new Set([
   'Healthcare group / hospital', 'Diagnostic / pharmacy network', 'Corporate / strategic buyer',
   'Investment firm / acquisition vehicle', 'Independent buyer', 'Authorised representative', 'Other'
@@ -78,7 +78,7 @@ function parsePrice(price, unit) {
     invalidField('price', 'Enter an offer that converts to a valid whole-number amount.');
   }
   const amount = scaled / scale;
-  if (amount < MIN_OFFER) invalidField('price', 'The minimum acquisition offer is ₹1 lakh.');
+  if (amount < MIN_OFFER) invalidField('price', 'The minimum acquisition offer is ₹35 lakh (₹35,00,000).');
   return Number(amount);
 }
 function validate(body) {

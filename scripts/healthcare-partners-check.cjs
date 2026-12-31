@@ -10,7 +10,7 @@ const root = path.join(__dirname, '..');
 const proposal = {
   name: 'Test Buyer', designation: 'Director', organisation: 'Test Healthcare',
   email: 'buyer@example.com', phone: '+91 98765 43210', buyerType: 'Healthcare group / hospital',
-  location: 'Kolkata, India', ownership: '98', price: '25', unit: 'lakh',
+  location: 'Kolkata, India', ownership: '98', price: '35', unit: 'lakh',
   timeline: 'By the end of this week', urgency: 'Immediately (within 24 hours)', paymentTimeline: 'Immediately (same day as acceptance)',
   fundingReadiness: 'Ready to proceed, subject to due diligence', founderRole: 'Retain founder(s) as strategic decision-makers',
   governance: 'Shared strategic decisions within an agreed scope', transitionSupport: '1 month', founderEngagement: 'Board / strategic role', founderCommitment: 'Periodic strategic decision-making',
@@ -75,7 +75,7 @@ test('validated proposals email the acquisition desk privately; failures never r
   assert.deepEqual(calls[0].body.to, ['founder@example.com', 'acquisitions@example.com']);
   assert.equal(calls[0].body.reply_to, proposal.email);
   assert.match(calls[0].body.text, /Ownership proposed: 98%/);
-  assert.match(calls[0].body.text, /Purchase price \(numeric INR\): 2500000/);
+  assert.match(calls[0].body.text, /Purchase price \(numeric INR\): 3500000/);
   assert.match(calls[0].body.html, /&lt;test&gt;/);
   assert.match(calls[0].body.html, /Founder involvement and transition/);
   for (const key of ['urgency','timeline','paymentTimeline','fundingReadiness','founderRole','governance','transitionSupport','founderEngagement','founderCommitment','strategicDirection','nextStep','contactMethod']) assert.ok(calls[0].body.text.includes(proposal[key]), 'Missing field ' + key);
@@ -87,7 +87,7 @@ test('validated proposals email the acquisition desk privately; failures never r
   assert.match(calls.at(-1).body.text, /Expected founder time commitment: No ongoing commitment/);
   assert.ok(!JSON.stringify(accepted.body).includes(proposal.email));
 
-  for (const [price, unit, ownership, numeric] of [['0.75', 'crore', '90', 7500000], ['1', 'crore', '100', 10000000], ['12.5', 'lakh', '99.5', 1250000], ['1', 'lakh', '98', 100000], ['0.01', 'crore', '98', 100000], ['.01', 'crore', '98', 100000], ['1.00001', 'lakh', '98', 100001], ['0.0100001', 'crore', '98', 100001], ['1000', 'crore', '95', 10000000000]]) {
+  for (const [price, unit, ownership, numeric] of [['0.75', 'crore', '90', 7500000], ['1', 'crore', '100', 10000000], ['42.5', 'lakh', '99.5', 4250000], ['35', 'lakh', '98', 3500000], ['0.35', 'crore', '98', 3500000], ['.35', 'crore', '98', 3500000], ['35.00001', 'lakh', '98', 3500001], ['0.3500001', 'crore', '98', 3500001], ['1000', 'crore', '95', 10000000000]]) {
     const response = await request({ ...proposal, price, unit, ownership });
     assert.equal(response.statusCode, 200);
     assert.ok(calls.at(-1).body.text.includes('Purchase price (numeric INR): ' + numeric));
@@ -139,7 +139,7 @@ test('validated proposals email the acquisition desk privately; failures never r
     { name: '' }, { designation: '' }, { organisation: '' }, { buyerType: '' },
     { email: 'not-an-email' }, { phone: 'abc' }, { ownership: '89.9' }, { ownership: '100.1' },
     { ownership: '97.12' }, { ownership: [98] }, { price: '0' }, { price: '-25' },
-    { price: '2500000', unit: 'rupee' }, { price: '0.99', unit: 'lakh' }, { price: '0.0099999', unit: 'crore' }, { price: '1.000001', unit: 'lakh' }, { paymentTimeline: '' }, { paymentStructure: '' }, { paymentTimeline: 'Invalid' }, { settlementTimeline: 'Within 30 days' }, { paymentStructure: 'Staged payments / milestones' }, { founderCommitment: 'No ongoing commitment' }, { price: [25] }, { unit: 'invalid' }, { consent: false }, { fax: 'spam' }, { notes: 'x'.repeat(2001) }, { urgency: '' }, { timeline: '' }, { founderRole: '' }, { founderRole: 'Fully independent management; no ongoing founder role' }, { governance: 'random' }, { contactMethod: 'Phone / WhatsApp', phone: '' }
+    { price: '2500000', unit: 'rupee' }, { price: '34.99999', unit: 'lakh' }, { price: '0.3499999', unit: 'crore' }, { price: '35.000001', unit: 'lakh' }, { paymentTimeline: '' }, { paymentStructure: '' }, { paymentTimeline: 'Invalid' }, { settlementTimeline: 'Within 30 days' }, { paymentStructure: 'Staged payments / milestones' }, { founderCommitment: 'No ongoing commitment' }, { price: [25] }, { unit: 'invalid' }, { consent: false }, { fax: 'spam' }, { notes: 'x'.repeat(2001) }, { urgency: '' }, { timeline: '' }, { founderRole: '' }, { founderRole: 'Fully independent management; no ongoing founder role' }, { governance: 'random' }, { contactMethod: 'Phone / WhatsApp', phone: '' }
   ]) assert.equal((await request({ ...proposal, ...invalid })).statusCode, 400, JSON.stringify(invalid));
   assert.equal((await request(proposal, 'GET')).statusCode, 405);
   assert.equal((await request(proposal, 'POST', { 'content-type': 'text/plain' })).statusCode, 400);
@@ -248,7 +248,7 @@ test('client retains failed proposals and acknowledges successful dispatch with 
   assert.match(html, /When can you pay 100% of the purchase price in a single payment\?/);
   assert.doesNotMatch(html, /name="(?:paymentStructure|settlementTimeline|initialPaymentPercent)"|Staged payments|deferred consideration/);
   assert.doesNotMatch(html, /value="rupee"|Rupees \(₹\)/);
-  assert.match(html, /Minimum ₹1 lakh/);
+  assert.match(html, /Minimum ₹35 lakh/);
   assert.match(html, /class="hp-required"/);
   assert.match(html, /id="hp-validation-summary"/);
   assert.match(html, /id="hp-save-copy"/);
@@ -274,7 +274,7 @@ test('client retains failed proposals and acknowledges successful dispatch with 
   element('hp-name').value = proposal.name;
   element('hp-phone').value = proposal.phone;
   element('hp-consent').type = 'checkbox';
-  element('hp-price').value = '25';
+  element('hp-price').value = '35';
   element('hp-unit').value = 'lakh';
   element('hp-ownership').value = '98';
   element('hp-consent').checked = true;
@@ -293,18 +293,18 @@ test('client retains failed proposals and acknowledges successful dispatch with 
     }
   });
   assert.equal(element('hp-submit').disabled, false);
-  assert.match(element('hp-preview').textContent, /25,00,000 for 98% ownership/);
-  element('hp-price').value = '0.99';
+  assert.match(element('hp-preview').textContent, /35,00,000 for 98% ownership/);
+  element('hp-price').value = '34.99';
   element('hp-price').handlers.input();
-  assert.match(element('hp-price').validationMessage, /minimum acquisition offer is ₹1 lakh/);
+  assert.match(element('hp-price').validationMessage, /minimum acquisition offer is ₹35 lakh/);
   assert.equal(element('hp-preview').hidden, true);
   element('hp-unit').value = 'crore';
-  element('hp-price').value = '0.01';
+  element('hp-price').value = '0.35';
   element('hp-unit').handlers.change();
-  assert.equal(element('hp-price').min, '0.01');
-  assert.match(element('hp-preview').textContent, /1,00,000 for 98% ownership/);
+  assert.equal(element('hp-price').min, '0.35');
+  assert.match(element('hp-preview').textContent, /35,00,000 for 98% ownership/);
   element('hp-unit').value = 'lakh';
-  element('hp-price').value = '25';
+  element('hp-price').value = '35';
   element('hp-unit').handlers.change();
   element('hp-founder-role').value = 'Fully independent management; no ongoing founder role';
   element('hp-founder-role').handlers.change();

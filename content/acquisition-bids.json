@@ -3,7 +3,7 @@
   "closingDate": "31 December 2026",
   "closingIso": "2026-12-31T23:59:59+05:30",
   "closingNote": "Highest verified offer selected on or before 31st December. A verified ₹1 Crore direct buyout closes immediately with zero bidding.",
-  "biddingClosed": false,
+  "biddingClosed": true,
   "directBuyoutSold": false,
   "tiers": [
     {
