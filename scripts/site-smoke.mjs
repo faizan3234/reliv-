@@ -30,7 +30,7 @@ for (const page of pages) {
   const html = getText(filepath);
   if (!/<main(?:\s|>)/i.test(html) || !/<h1(?:\s|>)/i.test(html)) fail(page, 'main landmark or H1 missing');
   const cssLink = page === 'healthcare-partners.html' ? '/healthcare-partners.css' : page.includes('/') ? '../reliv-refinement.css' : 'reliv-refinement.css';
-  if (!html.includes('href="' + cssLink + '"')) fail(page, 'shared design stylesheet missing');
+  if (!html.includes('href="' + cssLink + '"') && !html.includes('href="' + cssLink + '?')) fail(page, 'shared design stylesheet missing');
 
   for (const match of html.matchAll(/href\s*=\s*["']([^"']+)["']/g)) {
     const href = match[1];
