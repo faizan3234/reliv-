@@ -33,7 +33,7 @@
   form.noValidate = true;
 
   function updatePreview() {
-    price.min = unit.value === 'crore' ? '0.01' : '1';
+    price.min = unit.value === 'crore' ? '0.35' : '35';
     price.step = 'any';
     price.setCustomValidity('');
     let total = null;
@@ -46,8 +46,8 @@
         const scaled = (BigInt(whole || '0') * scale + BigInt(fraction || '0')) * factors[unit.value];
         if (scaled % scale !== 0n || scaled / scale > BigInt(Number.MAX_SAFE_INTEGER)) {
           price.setCustomValidity('Enter a purchase consideration that converts to a valid whole-number amount.');
-        } else if (scaled / scale < 100000n) {
-          price.setCustomValidity('The minimum acquisition offer is ₹1 lakh.');
+        } else if (scaled / scale < 3500000n) {
+          price.setCustomValidity('The minimum acquisition offer is ₹35 lakh (₹35,00,000).');
         } else {
           total = Number(scaled / scale);
         }

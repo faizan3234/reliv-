@@ -91,3 +91,5 @@ button,input,select,textarea{font:inherit}
 .hp-validation-summary a{color:#912018;text-decoration:underline;text-underline-offset:2px}
 .hp-field input,.hp-field select,.hp-field textarea,.hp-consent input{scroll-margin-top:24px}
 .hp-save-copy{appearance:none;background:white;border:1px solid var(--hp-line);border-radius:9px;color:var(--hp-accent);font-weight:650;padding:10px 14px;margin-top:10px;cursor:pointer;width:100%}
+
+.hp-overview{margin-top:22px;border:1px solid var(--hp-line);border-radius:12px;background:#fffcf8;padding:12px 15px}.hp-overview summary{font-weight:700;color:var(--hp-accent);cursor:pointer;font-size:14px}.hp-overview-body h2{font-size:14px;margin:16px 0 3px}.hp-overview-body p{font-size:13px;color:var(--hp-muted);margin:0 0 9px}.hp-intro:has(.hp-overview[open]){position:static}
